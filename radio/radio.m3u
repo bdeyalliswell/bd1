@@ -1,0 +1,46 @@
+#EXTM3U
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/akashvanigeetenjani.jpg" group-title="All India Radio",AIR Kolkata - A Geetanjali 657 MW
+https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio055/hlspbaudio05564kbps.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/fmrainbowkolkata.jpg" group-title="All India Radio",Air Rainbow 107 FM
+https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/maitrie.jpg" group-title="All India Radio",All India Radio Akashvani Maitree 594 MW in Kolkata
+https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio245/hlspbaudio24564kbps.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/airkolkatafmgold.jpg" group-title="All India Radio",Air Gold 100.2 FM in Kolkata
+https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/vbskolkata.jpg" group-title="All India Radio",Vividh Bharati 101.8 FM in Kolkata
+https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio275/hlspbaudio27564kbps.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/airbangla.jpg" group-title="All India Radio",All India Radio Air Bangla 1017 AM in Kolkata
+https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio137/hlspbaudio13764kbps.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/air-kolkata-sanchayita.jpg" group-title="All India Radio",All India Radio AIR Kolkata - B Sanchayita 1008 AM
+https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio056/hlspbaudio05664kbps.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/airsiliguri1.jpg" group-title="All India Radio",All India Radio AIR Siliguri 711 MW
+https://d1tmej9eu7kw5c.cloudfront.net/165856ba98ca031a/165856ba98ca031a.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/akashvanikurseong.jpg" group-title="All India Radio",All India Radio AIR Kurseong
+https://d1tmej9eu7kw5c.cloudfront.net/1f781b48497e67d3/1f781b48497e67d3.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/murshidabad.jpg" group-title="All India Radio",All India Radio AIR Murshidabad 102.2 FM
+https://d3hrxqn1tritdh.cloudfront.net/47a45f818dd9203b/47a45f818dd9203b.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/airschan.jpg" group-title="All India Radio",Akashvani Shantiniketan
+https://d1cvqgmbcpg5yn.cloudfront.net/66249dfecaf80241/66249dfecaf80241.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/airgangtojk.jpg" group-title="All India Radio",All India Radio AIR Gangtok 103 FM
+https://d1cvqgmbcpg5yn.cloudfront.net/a2fa73a479445b3d/a2fa73a479445b3d.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/north-east-service-shillong.jpg" group-title="All India Radio",All India Radio North Eastern Service 103 FM in Gangtok
+https://d1cvqgmbcpg5yn.cloudfront.net/0ce240322bab1873/0ce240322bab1873.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/hamirpurair.jpg" group-title="All India Radio",Akashvani Hamirpur FM
+https://d3hrxqn1tritdh.cloudfront.net/51244bb8a94ec8ec/51244bb8a94ec8ec.m3u8
+
+#EXTINF:-1 tvg-logo="https://onlineradiofm.in/assets/image/radio/180/akashvanidehradun.jpg" group-title="All India Radio",All India Radio AIR Dehradun
+https://d1cvqgmbcpg5yn.cloudfront.net/355939733d28e2e7/355939733d28e2e7.m3u8
