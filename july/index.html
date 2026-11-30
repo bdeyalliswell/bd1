@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamBeat – Free Music Player</title>
+  <style>
+    :root {
+      --bg-main: #0f1115;
+      --bg-card: #181b22;
+      --bg-hover: #222630;
+      --accent: #1db954;
+      --accent-hover: #1ed760;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a6b5;
+      --border: #2a2f3d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      padding-bottom: 115px;
+      min-height: 100vh;
+    }
+
+    /* Header & Search */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .search-box {
+      display: flex;
+      flex: 1;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 4px 6px 4px 16px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-box button:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Quick Tags */
+    .tags {
+      display: flex;
+      gap: 10px;
+      padding: 16px 24px 0;
+      overflow-x: auto;
+    }
+
+    .tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .tag:hover, .tag.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    main {
+      padding: 20px 24px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      color: var(--text-primary);
+    }
+
+    .api-badge {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 18px;
+    }
+
+    .song-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .song-card:hover {
+      background: var(--bg-hover);
+      transform: translateY(-3px);
+    }
+
+    .song-card.playing {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      background: #111;
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .play-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .song-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .song-artist {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom Persistent Player */
+    .player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #14171d;
+      border-top: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      z-index: 200;
+    }
+
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 28%;
+      min-width: 180px;
+    }
+
+    .now-playing img {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #222;
+    }
+
+    .np-info {
+      overflow: hidden;
+    }
+
+    .np-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-artist {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls-wrap {
+      flex: 1;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .buttons {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .btn-ctrl {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .btn-play {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      color: #000;
+      font-size: 1rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .actions {
+      width: 24%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .volume-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 95px;
+    }
+
+    .btn-download {
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-download:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-download:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 768px) {
+      .volume-box { display: none; }
+      .actions { width: auto; }
+      .now-playing { width: 38%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">StreamBeat</div>
+    <form class="search-box" id="searchForm">
+      <input type="text" id="searchInput" placeholder="Search songs, artists, albums..." />
+      <button type="submit">Search</button>
+    </form>
+  </header>
+
+  <div class="tags" id="quickTags">
+    <span class="tag active" data-query="Arijit Singh">Arijit Singh</span>
+    <span class="tag" data-query="Anupam Roy">Anupam Roy</span>
+    <span class="tag" data-query="Somlata Acharyya">Somlata</span>
+    <span class="tag" data-query="Coke Studio">Coke Studio</span>
+    <span class="tag" data-query="Diljit Dosanjh">Diljit Dosanjh</span>
+    <span class="tag" data-query="Bollywood Hits">Bollywood Hits</span>
+  </div>
+
+  <main>
+    <div class="header-meta">
+      <h2 class="section-title" id="sectionTitle">Trending: Arijit Singh</h2>
+      <span class="api-badge" id="apiStatus">Connecting...</span>
+    </div>
+    <div class="song-grid" id="songGrid"></div>
+    <div class="status-msg" id="statusMsg">Loading songs...</div>
+  </main>
+
+  <!-- Fixed Bottom Audio Player -->
+  <div class="player-bar">
+    <div class="now-playing">
+      <img id="npCover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='%23222'/%3E%3C/svg%3E" alt="Cover" />
+      <div class="np-info">
+        <div class="np-title" id="npTitle">Select a song</div>
+        <div class="np-artist" id="npArtist">StreamBeat Player</div>
+      </div>
+    </div>
+
+    <div class="controls-wrap">
+      <div class="buttons">
+        <button class="btn-ctrl" id="prevBtn" title="Previous">&#9664;&#9664;</button>
+        <button class="btn-ctrl btn-play" id="playPauseBtn" title="Play/Pause">&#9654;</button>
+        <button class="btn-ctrl" id="nextBtn" title="Next">&#9654;&#9654;</button>
+      </div>
+      <div class="progress-wrap">
+        <span id="currentTime">0:00</span>
+        <input type="range" id="seekBar" value="0" min="0" max="100" />
+        <span id="totalTime">0:00</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="volume-box" title="Volume">
+        <span style="font-size: 0.85rem;">&#128266;</span>
+        <input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" />
+      </div>
+      <button class="btn-download" id="downloadBtn" disabled>Download 320k</button>
+    </div>
+  </div>
+
+  <audio id="audioPlayer"></audio>
+
+  <script>
+    // Reliable primary and backup API endpoints
+    const API_ENDPOINTS = [
+      "https://jiosaavn-api-codyandersan.vercel.app",
+      "https://saavn.dev"
+    ];
+
+    let playlist = [];
+    let currentIndex = -1;
+
+    const songGrid = document.getElementById("songGrid");
+    const statusMsg = document.getElementById("statusMsg");
+    const sectionTitle = document.getElementById("sectionTitle");
+    const apiStatus = document.getElementById("apiStatus");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+
+    const audio = document.getElementById("audioPlayer");
+    const npCover = document.getElementById("npCover");
+    const npTitle = document.getElementById("npTitle");
+    const npArtist = document.getElementById("npArtist");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const seekBar = document.getElementById("seekBar");
+    const volumeBar = document.getElementById("volumeBar");
+    const currentTimeEl = document.getElementById("currentTime");
+    const totalTimeEl = document.getElementById("totalTime");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    function decodeHTML(str) {
+      const txt = document.createElement("textarea");
+      txt.innerHTML = str || "";
+      return txt.value;
+    }
+
+    function formatTime(sec) {
+      if (isNaN(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    // Extract artist names across different API schema versions
+    function getArtistNames(song) {
+      if (song.artists?.primary?.length) {
+        return decodeHTML(song.artists.primary.map(a => a.name).join(", "));
+      }
+      if (typeof song.primaryArtists === "string" && song.primaryArtists) {
+        return decodeHTML(song.primaryArtists);
+      }
+      return "Unknown Artist";
+    }
+
+    // Extract highest resolution image
+    function getCoverImage(song) {
+      if (Array.isArray(song.image) && song.image.length) {
+        return song.image[song.image.length - 1].url || song.image[song.image.length - 1].link || "";
+      }
+      return typeof song.image === "string" ? song.image : "";
+    }
+
+    // Extract 320kbps audio URL
+    function getAudioUrl(song) {
+      const downloads = song.downloadUrl || [];
+      if (!Array.isArray(downloads) || !downloads.length) return null;
+      const best = downloads.find(d => d.quality === "320kbps") || downloads[downloads.length - 1];
+      return best.url || best.link || null;
+    }
+
+    async function fetchSongs(query) {
+      songGrid.innerHTML = "";
+      statusMsg.style.display = "block";
+      statusMsg.textContent = `Searching "${query}"...`;
+      sectionTitle.textContent = `Results for: ${query}`;
+      apiStatus.textContent = "Fetching...";
+
+      let results = null;
+      let activeHost = "";
+
+      for (const baseUrl of API_ENDPOINTS) {
+        try {
+          const url = `${baseUrl}/api/search/songs?query=${encodeURIComponent(query)}&limit=24`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+
+          const json = await res.json();
+          const list = json?.data?.results || json?.results;
+
+          if (Array.isArray(list) && list.length > 0) {
+            results = list;
+            activeHost = new URL(baseUrl).hostname;
+            break;
+          }
+        } catch (err) {
+          console.warn(`Endpoint failed (${baseUrl}):`, err);
+        }
+      }
+
+      if (!results) {
+        apiStatus.textContent = "API Offline";
+        statusMsg.innerHTML = `Could not reach API endpoints.<br><small>If opened via <b>file://</b>, run via a local HTTP server or GitHub Pages.</small>`;
+        return;
+      }
+
+      apiStatus.textContent = `Source: ${activeHost}`;
+      statusMsg.style.display = "none";
+      playlist = results;
+      renderSongs(playlist);
+    }
+
+    function renderSongs(songs) {
+      songGrid.innerHTML = "";
+      songs.forEach((song, index) => {
+        const title = decodeHTML(song.name || song.title);
+        const artists = getArtistNames(song);
+        const cover = getCoverImage(song);
+
+        const card = document.createElement("div");
+        card.className = "song-card" + (index === currentIndex ? " playing" : "");
+        card.innerHTML = `
+          <div class="cover-wrap">
+            <img src="${cover}" alt="${title}" loading="lazy" />
+            <div class="play-badge">&#9654;</div>
+          </div>
+          <div class="song-title" title="${title}">${title}</div>
+          <div class="song-artist" title="${artists}">${artists}</div>
+        `;
+        card.addEventListener("click", () => playTrack(index));
+        songGrid.appendChild(card);
+      });
+    }
+
+    function playTrack(index) {
+      if (index < 0 || index >= playlist.length) return;
+      currentIndex = index;
+      const song = playlist[index];
+      const streamUrl = getAudioUrl(song);
+
+      if (!streamUrl) {
+        alert("Audio stream unavailable for this track.");
+        return;
+      }
+
+      const title = decodeHTML(song.name || song.title);
+      const artists = getArtistNames(song);
+      const cover = getCoverImage(song);
+
+      npTitle.textContent = title;
+      npArtist.textContent = artists;
+      npCover.src = cover;
+
+      audio.src = streamUrl;
+      audio.play().catch(e => console.error("Playback error:", e));
+      playPauseBtn.innerHTML = "&#10074;&#10074;";
+      downloadBtn.disabled = false;
+
+      document.querySelectorAll(".song-card").forEach((el, idx) => {
+        el.classList.toggle("playing", idx === currentIndex);
+      });
+    }
+
+    // Play / Pause
+    playPauseBtn.addEventListener("click", () => {
+      if (!audio.src) return;
+      if (audio.paused) {
+        audio.play();
+        playPauseBtn.innerHTML = "&#10074;&#10074;";
+      } else {
+        audio.pause();
+        playPauseBtn.innerHTML = "&#9654;";
+      }
+    });
+
+    // Next / Previous
+    nextBtn.addEventListener("click", () => {
+      if (playlist.length) playTrack((currentIndex + 1) % playlist.length);
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (playlist.length) playTrack((currentIndex - 1 + playlist.length) % playlist.length);
+    });
+
+    audio.addEventListener("ended", () => nextBtn.click());
+
+    // Seek & Volume
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) {
+        seekBar.value = (audio.currentTime / audio.duration) * 100;
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+        totalTimeEl.textContent = formatTime(audio.duration);
+      }
+    });
+
+    seekBar.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      }
+    });
+
+    volumeBar.addEventListener("input", () => {
+      audio.volume = volumeBar.value;
+    });
+
+    // Direct Download
+    downloadBtn.addEventListener("click", async () => {
+      if (!audio.src) return;
+      const originalText = downloadBtn.textContent;
+      downloadBtn.textContent = "Downloading...";
+      downloadBtn.disabled = true;
+
+      try {
+        const response = await fetch(audio.src);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `${npTitle.textContent.replace(/[^a-z0-9\s-]/gi, "")}.m4a`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      } catch (err) {
+        window.open(audio.src, "_blank");
+      } finally {
+        downloadBtn.textContent = originalText;
+        downloadBtn.disabled = false;
+      }
+    });
+
+    // Search Form
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = searchInput.value.trim();
+      if (q) {
+        document.querySelectorAll(".tag").forEach(t => t.classList.remove("active"));
+        fetchSongs(q);
+      }
+    });
+
+    // Quick Tags
+    document.getElementById("quickTags").addEventListener("click", (e) => {
+      if (e.target.classList.contains("tag")) {
+        document.querySelectorAll(".tag").forEach(t => t.classList.remove("active"));
+        e.target.classList.add("active");
+        const query = e.target.getAttribute("data-query");
+        searchInput.value = query;
+        fetchSongs(query);
+      }
+    });
+
+    // Initial Load
+    fetchSongs("Arijit Singh");
+  </script>
+</body>
+</html>
