@@ -3,14 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Watch TV & Songs</title>
+    <title>Bdey(Music)</title>
+    
+    <!-- ব্রাউজার ট্যাবে icon.png দেখানোর জন্য -->
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+
     <style>
         body, html {
             margin: 0;
             padding: 0;
             height: 100%;
             width: 100%;
-            overflow: hidden; /* ডাবল স্ক্রলবার বন্ধ করার জন্য */
+            overflow: hidden;
+            background-color: #000;
+        }
+        /* ভাসমান লোগোর ডিজাইন */
+        .custom-logo {
+            position: fixed;
+            top: 12px;
+            left: 15px;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.5); /* হালকা কালো ব্যাকগ্রাউন্ড যাতে লোগো স্পষ্ট দেখা যায় */
+            padding: 6px 10px;
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+        }
+        .custom-logo img {
+            height: 36px; /* প্রয়োজনমতো লোগোর উচ্চতা কম-বেশি করতে পারেন */
+            width: auto;
+            display: block;
         }
         iframe {
             border: none;
@@ -21,6 +43,14 @@
     </style>
 </head>
 <body>
+
+    <!-- আপনার কাস্টম লোগো -->
+    <a href="/" class="custom-logo">
+        <img src="logo.png" alt="Logo">
+    </a>
+
+    <!-- মূল ওয়েবসাইট -->
     <iframe src="https://songs.watchtvs.live/" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+
 </body>
 </html>
