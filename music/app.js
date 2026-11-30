@@ -1,6 +1,6 @@
 // Reliable primary and backup API endpoints
 const API_ENDPOINTS = [
-  "https://jiosaavn-api-codyandersan.vercel.app",
+  "https://long-wind-29b1.balaramdey.workers.dev/",
   "https://saavn.dev"
 ];
 
