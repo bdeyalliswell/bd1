@@ -1,1453 +1,1742 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MODEL 1958 • Vacuum-Tube Hi-Fi Web Radio Receiver</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MODEL 1958 • Vacuum-Tube Hi-Fi Receiver</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <style>
+    :root {
+      --wood-dark: #1d1109;
+      --wood-mid: #3a2212;
+      --wood-light: #56341d;
+      --brass-bright: #e5c16c;
+      --brass-mid: #b88c3a;
+      --brass-dark: #6e4e18;
+      --dial-bg: #1c1308;
+      --dial-glow: #ffae34;
+      --dial-amber: #ffcf70;
+      --needle-red: #e62e1b;
+      --magic-green: #2cff7f;
+      --bakelite-ivory: #ede3cc;
+      --bakelite-shadow: #b5a687;
+      --ink-dark: #23170d;
+      --font-serif: 'Cinzel', 'Playfair Display', Georgia, serif;
+      --font-mono: 'Share Tech Mono', 'Courier Prime', monospace;
+      --font-typewriter: 'Courier Prime', monospace;
+    }
 
-    <!-- Site Favicon & Touch Icon -->
-    <link rel="icon" type="image/png" href="icon.png">
-    <link rel="apple-touch-icon" href="icon.png">
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 15%, #2c1e14 0%, #140c07 65%, #090503 100%);
+      color: var(--bakelite-ivory);
+      font-family: var(--font-typewriter);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 28px;
+      overflow-x: hidden;
+    }
 
-    <!-- HLS.js for .m3u8 live radio streams -->
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
+    /* Wood-grain Radio Cabinet */
+    .radio-cabinet {
+      width: 100%;
+      max-width: 980px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 2px,
+          transparent 2px,
+          transparent 7px,
+          rgba(90, 52, 24, 0.12) 7px,
+          rgba(90, 52, 24, 0.12) 11px
+        ),
+        linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 16%, var(--wood-dark) 100%);
+      border: 3px solid var(--brass-dark);
+      border-radius: 18px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        inset 0 2px 3px rgba(255, 224, 155, 0.28),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.8);
+      padding: 16px;
+      position: relative;
+    }
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    /* Corner Brass Screws */
+    .screw {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--brass-bright), var(--brass-dark));
+      border: 1px solid #2b1b06;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      z-index: 5;
+    }
+    .screw::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 15%;
+      width: 70%;
+      height: 1.5px;
+      background: #2b1b06;
+      transform: translateY(-50%) rotate(32deg);
+    }
+    .screw.tl { top: 9px; left: 9px; }
+    .screw.tr { top: 9px; right: 9px; }
+    .screw.bl { bottom: 9px; left: 9px; }
+    .screw.br { bottom: 9px; right: 9px; }
 
-    <!-- Vintage Typography: Cinzel, Courier Prime, Share Tech Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    /* Top Brass Header Plate */
+    .cabinet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #1b1209 0%, #110b05 100%);
+      border: 1.5px solid var(--brass-mid);
+      border-radius: 10px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+      flex-wrap: wrap;
+    }
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        brass: ['Cinzel', 'serif'],
-                        typewriter: ['Courier Prime', 'monospace'],
-                        nixie: ['Share Tech Mono', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
+    .pilot-lamp-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: #c9a96e;
+    }
 
-    <style>
-        /* =====================================================================
-           VINTAGE 1958 VACUUM-TUBE CHASSIS & HARDWARE TEXTURES
-           ===================================================================== */
-        body {
-            background-color: #120d0a;
-            background-image:
-                radial-gradient(circle at 50% 15%, rgba(255, 166, 64, 0.08), transparent 60%),
-                repeating-linear-gradient(45deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 2px, transparent 2px, transparent 6px);
-            color: #f3e5d0;
-            user-select: none;
-        }
+    .pilot-jewel {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff3b0, #ff8c00 55%, #7a2e00 100%);
+      box-shadow: 0 0 10px #ff9900, 0 0 18px rgba(255, 140, 0, 0.6);
+      flex-shrink: 0;
+    }
 
-        /* Rich Walnut & Mahogany Wood Cabinet */
-        .walnut-cabinet {
-            background-color: #3a1f10;
-            background-image:
-                linear-gradient(180deg, rgba(255, 210, 160, 0.08) 0%, rgba(0, 0, 0, 0.45) 100%),
-                repeating-linear-gradient(
-                    90deg,
-                    rgba(25, 11, 4, 0.35) 0px,
-                    rgba(25, 11, 4, 0.35) 2px,
-                    transparent 2px,
-                    transparent 9px,
-                    rgba(68, 34, 15, 0.3) 9px,
-                    rgba(68, 34, 15, 0.3) 14px
-                ),
-                radial-gradient(ellipse at 30% 40%, #562e16 0%, #2b1509 75%, #1d0d05 100%);
-            box-shadow:
-                0 30px 70px rgba(0, 0, 0, 0.85),
-                inset 0 2px 3px rgba(255, 224, 178, 0.25),
-                inset 0 -4px 10px rgba(0, 0, 0, 0.8);
-            border: 3px solid #1f0e06;
-        }
+    .brand-plaque {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #e7c574 0%, #b78936 52%, #8e6520 100%);
+      color: #1c1106;
+      padding: 5px 14px;
+      border-radius: 6px;
+      border: 1px solid #fff0be;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
 
-        /* Brushed Brass & Gold Trim Frame */
-        .brass-trim {
-            background: linear-gradient(135deg, #d4af37 0%, #aa7c11 25%, #f3d778 50%, #966b0c 75%, #c59b27 100%);
-            box-shadow:
-                0 2px 6px rgba(0, 0, 0, 0.7),
-                inset 0 1px 1px rgba(255, 255, 255, 0.65);
-        }
+    .brand-logo-bezel {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1a1007;
+      border: 1.5px solid #593d11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
 
-        .brass-plate {
-            background: linear-gradient(180deg, #e6c665 0%, #b58922 48%, #8f6710 52%, #cca033 100%);
-            color: #1e1205;
-            text-shadow: 0 1px 0 rgba(255, 240, 180, 0.6);
-            box-shadow:
-                0 2px 4px rgba(0, 0, 0, 0.6),
-                inset 0 1px 0 rgba(255, 250, 210, 0.7);
-            border: 1px solid #6b4b08;
-        }
+    .brand-logo-bezel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
-        /* Slotted Brass Chassis Screw */
-        .brass-screw {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #f5dc84, #8c630d 75%, #3d2903 100%);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.5);
-            position: relative;
-        }
-        .brass-screw::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 15%;
-            width: 70%;
-            height: 1.5px;
-            background: #2b1b03;
-            transform: translateY(-50%) rotate(32deg);
-        }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.1em;
+      text-shadow: 0 1px 0 rgba(255, 244, 210, 0.5);
+      white-space: nowrap;
+    }
 
-        /* Woven Vintage Acoustic Speaker Grille Cloth */
-        .speaker-grille {
-            background-color: #261c14;
-            background-image:
-                repeating-linear-gradient(0deg, rgba(214, 184, 135, 0.16) 0px, rgba(214, 184, 135, 0.16) 2px, transparent 2px, transparent 5px),
-                repeating-linear-gradient(90deg, rgba(180, 142, 88, 0.18) 0px, rgba(180, 142, 88, 0.18) 2px, transparent 2px, transparent 5px),
-                radial-gradient(circle at center, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.75) 100%);
-            box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.9);
-            border: 2px solid #4a351f;
-        }
+    .source-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--dial-amber);
+      background: rgba(255, 174, 52, 0.08);
+      border: 1px solid rgba(212, 165, 82, 0.35);
+      padding: 4px 10px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+    }
 
-        /* Illuminated Warm Tungsten Backlit Glass Frequency Dial */
-        .glass-dial {
-            background:
-                radial-gradient(ellipse at 50% 50%, #683b14 0%, #3d210a 58%, #1e0f04 100%);
-            box-shadow:
-                inset 0 0 35px rgba(255, 162, 54, 0.38),
-                inset 0 4px 12px rgba(0, 0, 0, 0.85),
-                0 2px 10px rgba(0, 0, 0, 0.8);
-            position: relative;
-            overflow: hidden;
-        }
+    /* Main Receiver Deck */
+    .receiver-deck {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
 
-        /* Glass Reflection Sheen */
-        .glass-dial::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                165deg,
-                rgba(255, 255, 255, 0.14) 0%,
-                rgba(255, 255, 255, 0.04) 36%,
-                transparent 37%,
-                transparent 100%
-            );
-            pointer-events: none;
-            z-index: 20;
-        }
+    /* Acoustic Speaker Grille */
+    .speaker-grille {
+      background:
+        radial-gradient(#140d06 1.5px, transparent 1.5px),
+        radial-gradient(#2c1d0f 1.5px, #1d1309 1.5px);
+      background-size: 8px 8px;
+      background-position: 0 0, 4px 4px;
+      border: 2px solid var(--brass-dark);
+      border-radius: 12px;
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 8px;
+      position: relative;
+      overflow: hidden;
+    }
 
-        /* Red Vertical Tuning Needle */
-        .tuning-needle {
-            position: absolute;
-            top: 4px;
-            bottom: 4px;
-            width: 3px;
-            background: linear-gradient(180deg, #ff6b4a 0%, #ef2311 50%, #b31205 100%);
-            box-shadow:
-                0 0 8px rgba(255, 65, 35, 0.95),
-                0 0 18px rgba(255, 120, 40, 0.75);
-            transform: translateX(-50%);
-            transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-            z-index: 15;
-            pointer-events: none;
-        }
-        .tuning-needle::before {
-            content: '';
-            position: absolute;
-            top: -2px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 11px;
-            height: 7px;
-            background: #d4af37;
-            border-radius: 2px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.8);
-        }
+    .speaker-cone-shadow {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,0,0,0.75) 25%, rgba(0,0,0,0.35) 60%, transparent 72%);
+      border: 1px dashed rgba(212, 165, 82, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        /* 6E5 Magic Eye Tuning Indicator Tube */
-        .magic-eye {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #0d1a10 24%, #1b3820 38%, #071209 75%);
-            border: 3px solid #2b2118;
-            box-shadow:
-                0 0 0 2px #9c741c,
-                inset 0 0 10px #000,
-                0 4px 10px rgba(0, 0, 0, 0.8);
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.4s ease;
-        }
-        .magic-eye-glow {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: conic-gradient(
-                from 155deg,
-                #0a1f0e 0deg,
-                #0a1f0e 50deg,
-                #22c55e 75deg,
-                #86efac 180deg,
-                #22c55e 285deg,
-                #0a1f0e 310deg
-            );
-            mask-image: radial-gradient(circle, transparent 34%, black 38%);
-            -webkit-mask-image: radial-gradient(circle, transparent 34%, black 38%);
-            opacity: 0.35;
-            transition: all 0.35s ease;
-        }
-        .magic-eye.live .magic-eye-glow {
-            opacity: 1;
-            background: conic-gradient(
-                from 172deg,
-                #0a1f0e 0deg,
-                #0a1f0e 16deg,
-                #34d399 40deg,
-                #bef264 180deg,
-                #34d399 320deg,
-                #0a1f0e 344deg
-            );
-            filter: drop-shadow(0 0 8px #4ade80);
-        }
-        .magic-eye.tuning .magic-eye-glow {
-            opacity: 0.85;
-            animation: eye-pulse 0.7s infinite alternate ease-in-out;
-        }
-        @keyframes eye-pulse {
-            0% { transform: scale(0.92); filter: drop-shadow(0 0 3px #f59e0b); }
-            100% { transform: scale(1.04); filter: drop-shadow(0 0 10px #4ade80); }
-        }
+    .speaker-emblem {
+      font-family: var(--font-serif);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      color: var(--brass-bright);
+      background: rgba(20, 12, 5, 0.88);
+      border: 1px solid var(--brass-mid);
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
 
-        /* Heavy Rotary Bakelite & Brass Control Knobs */
-        .rotary-knob-outer {
-            width: 78px;
-            height: 78px;
-            border-radius: 50%;
-            background: conic-gradient(
-                from 0deg,
-                #1a1410, #362920, #120d0a, #3b2d23, #17110d, #362920, #1a1410
-            );
-            box-shadow:
-                0 10px 18px rgba(0, 0, 0, 0.85),
-                0 2px 4px rgba(255, 215, 150, 0.15),
-                inset 0 2px 3px rgba(255, 255, 255, 0.2);
-            border: 2px solid #0e0a07;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: grab;
-            position: relative;
-        }
-        .rotary-knob-outer:active {
-            cursor: grabbing;
-        }
-        .rotary-knob-cap {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #f3d77c 0%, #b58824 55%, #6e4e0c 100%);
-            box-shadow:
-                inset 0 1px 2px rgba(255, 255, 255, 0.7),
-                0 2px 5px rgba(0, 0, 0, 0.8);
-            position: relative;
-            transition: transform 0.08s linear;
-        }
-        .rotary-knob-notch {
-            position: absolute;
-            top: 5px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 4px;
-            height: 14px;
-            border-radius: 2px;
-            background: #1c1005;
-            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
-        }
+    /* Illuminated Glass Tuning Dial */
+    .dial-housing {
+      background: linear-gradient(180deg, #0f0a05 0%, #1c1208 100%);
+      border: 2.5px solid var(--brass-mid);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow:
+        inset 0 0 28px rgba(255, 165, 36, 0.22),
+        inset 0 3px 10px rgba(0, 0, 0, 0.95),
+        0 4px 12px rgba(0, 0, 0, 0.6);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-        /* Tactile Ivory / Bakelite Mechanical Push-Buttons */
-        .bakelite-btn {
-            background: linear-gradient(180deg, #f7eedc 0%, #e3d2b4 70%, #cbb48e 100%);
-            color: #24170c;
-            border: 1px solid #755c3c;
-            box-shadow:
-                0 4px 0 #5c4529,
-                0 6px 10px rgba(0, 0, 0, 0.65),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            transition: transform 0.08s ease, box-shadow 0.08s ease;
-        }
-        .bakelite-btn:hover {
-            background: linear-gradient(180deg, #fff8eb 0%, #eadbc0 75%, #d4be9a 100%);
-        }
-        .bakelite-btn:active, .bakelite-btn.pressed {
-            transform: translateY(3px);
-            box-shadow:
-                0 1px 0 #5c4529,
-                0 2px 4px rgba(0, 0, 0, 0.7),
-                inset 0 2px 4px rgba(0, 0, 0, 0.25);
-        }
+    .dial-top-telemetry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-        /* Aged Ivory Station Preset Card */
-        .preset-tab {
-            background: linear-gradient(180deg, #f4ead6 0%, #e6d5b8 100%);
-            color: #26180c;
-            border: 1px solid #8c704c;
-            box-shadow:
-                0 3px 0 #5c462b,
-                0 5px 12px rgba(0, 0, 0, 0.5),
-                inset 0 1px 0 rgba(255, 255, 255, 0.85);
-            transition: all 0.15s ease;
-        }
-        .preset-tab:hover {
-            transform: translateY(-1px);
-            background: linear-gradient(180deg, #fbf4e6 0%, #eedfc4 100%);
-        }
-        .preset-tab.active-preset {
-            background: linear-gradient(180deg, #ffe7b8 0%, #f0c982 100%);
-            border-color: #d97706;
-            transform: translateY(2px);
-            box-shadow:
-                0 1px 0 #5c462b,
-                0 0 16px rgba(245, 158, 11, 0.45),
-                inset 0 1px 2px rgba(255, 255, 255, 0.8);
-        }
+    .magic-eye-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
 
-        /* Warm Amber Pilot Jewel Lamp */
-        .pilot-lamp {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #422610;
-            border: 1px solid #1f1106;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
-            transition: all 0.25s ease;
-        }
-        .pilot-lamp.lit {
-            background: radial-gradient(circle at 35% 35%, #fff3b0, #f59e0b 60%, #b45309 100%);
-            box-shadow: 0 0 8px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.8);
-        }
+    /* 6E5 Magic Eye Tube */
+    .magic-eye {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #062812 24%, #0f5c2a 42%, #2cff7f 66%, #0a3b1b 92%);
+      border: 2px solid #443419;
+      box-shadow:
+        0 0 12px rgba(44, 255, 127, 0.45),
+        inset 0 0 8px rgba(0, 0, 0, 0.85);
+      position: relative;
+      flex-shrink: 0;
+      transition: filter 0.3s ease, box-shadow 0.3s ease;
+    }
 
-        /* Custom Vintage Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #1c1008;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #6b492b;
-            border-radius: 4px;
-            border: 1px solid #2b180a;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #8c613b;
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+    .magic-eye::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #171410;
+      border: 1px solid #594b36;
+    }
+
+    .magic-eye.tuning {
+      filter: brightness(0.72) saturate(0.8);
+      box-shadow: 0 0 5px rgba(44, 255, 127, 0.2);
+    }
+
+    .station-readout {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .on-air-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(44, 255, 127, 0.14);
+      color: var(--magic-green);
+      border: 1px solid rgba(44, 255, 127, 0.45);
+      text-shadow: 0 0 6px rgba(44, 255, 127, 0.6);
+    }
+
+    .on-air-pill.standby {
+      background: rgba(255, 174, 52, 0.12);
+      color: var(--dial-amber);
+      border-color: rgba(255, 174, 52, 0.4);
+      text-shadow: none;
+    }
+
+    .band-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #d8b473;
+      letter-spacing: 0.05em;
+    }
+
+    .now-playing-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #fff2d6;
+      text-shadow: 0 0 10px rgba(255, 174, 52, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nixie-counters {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.52);
+      border: 1px solid rgba(212, 165, 82, 0.28);
+      padding: 5px 10px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .nixie-box {
+      text-align: center;
+    }
+
+    .nixie-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: #a9874c;
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    .nixie-val {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--dial-glow);
+      text-shadow: 0 0 8px rgba(255, 174, 52, 0.75);
+      letter-spacing: 0.06em;
+    }
+
+    .nixie-val.clock {
+      color: #5cf2a5;
+      text-shadow: 0 0 8px rgba(92, 242, 165, 0.65);
+    }
+
+    /* Frequency Glass Scale */
+    .frequency-glass {
+      position: relative;
+      height: 62px;
+      background:
+        linear-gradient(180deg, rgba(255, 195, 95, 0.14) 0%, rgba(255, 145, 25, 0.06) 50%, rgba(0, 0, 0, 0.45) 100%),
+        #150d05;
+      border: 1.5px solid #6e4e18;
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      box-shadow: inset 0 0 18px rgba(255, 166, 43, 0.25);
+    }
+
+    .scale-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    .scale-row.fm {
+      color: var(--dial-amber);
+      text-shadow: 0 0 6px rgba(255, 180, 60, 0.65);
+      margin-bottom: 4px;
+    }
+
+    .scale-ticks {
+      height: 10px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 207, 112, 0.75) 0px,
+        rgba(255, 207, 112, 0.75) 1.5px,
+        transparent 1.5px,
+        transparent 14px
+      );
+      opacity: 0.65;
+      margin-bottom: 4px;
+    }
+
+    .scale-row.am {
+      color: #c89143;
+      font-size: 0.68rem;
+    }
+
+    /* Gliding Red Tuning Needle */
+    .tuning-needle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 18%;
+      width: 3px;
+      background: var(--needle-red);
+      box-shadow: 0 0 8px #ff3b24, 0 0 14px rgba(255, 59, 36, 0.8);
+      transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .tuning-needle::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -4px;
+      border-left: 5.5px solid transparent;
+      border-right: 5.5px solid transparent;
+      border-top: 7px solid var(--needle-red);
+    }
+
+    /* Control Console (Knobs + Bakelite Buttons) */
+    .control-console {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(180deg, #1b1108 0%, #120b05 100%);
+      border: 1.5px solid var(--brass-dark);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .knob-unit {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .knob-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rotary-knob {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 30%, #ffe094 0%, #c8983e 42%, #684814 82%, #2c1d06 100%);
+      border: 2.5px solid #2b1a07;
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.85),
+        inset 0 2px 4px rgba(255, 250, 220, 0.65);
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .rotary-knob:active {
+      cursor: grabbing;
+    }
+
+    .rotary-knob::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      width: 3.5px;
+      height: 15px;
+      background: #1b1005;
+      border-radius: 2px;
+      transform: translateX(-50%);
+    }
+
+    .knob-plate {
+      font-family: var(--font-serif);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      background: linear-gradient(180deg, #dfbc6b, #9e7328);
+      color: #1b1004;
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid #f7dfa0;
+    }
+
+    .knob-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .meta-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--dial-amber);
+      background: rgba(255, 174, 52, 0.08);
+      border: 1px solid rgba(212, 165, 82, 0.3);
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .mini-switch-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--bakelite-ivory);
+      background: #2b1b0e;
+      border: 1px solid var(--brass-mid);
+      border-radius: 4px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+
+    .mini-switch-btn:hover {
+      background: #3d2715;
+    }
+
+    /* Center Mechanical Push-Buttons */
+    .center-switches {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bakelite-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .bakelite-btn {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-dark);
+      background: linear-gradient(180deg, #f7eed9 0%, var(--bakelite-ivory) 65%, var(--bakelite-shadow) 100%);
+      border: 1.5px solid #5c492c;
+      border-radius: 6px;
+      padding: 7px 12px;
+      cursor: pointer;
+      box-shadow:
+        0 4px 0 #4d3b22,
+        0 6px 10px rgba(0, 0, 0, 0.7);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .bakelite-btn:active,
+    .bakelite-btn.active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #4d3b22,
+        0 2px 4px rgba(0, 0, 0, 0.7);
+      background: linear-gradient(180deg, #ffe299 0%, #e6be67 100%);
+    }
+
+    .bakelite-btn.primary-play {
+      background: linear-gradient(180deg, #ffdf8e 0%, #d8a33e 75%, #9e701e 100%);
+      min-width: 102px;
+    }
+
+    .sleep-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #c8a76b;
+    }
+
+    .sleep-select {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: #1d1208;
+      color: var(--dial-amber);
+      border: 1px solid var(--brass-mid);
+      border-radius: 4px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    /* Station Logbook (Preset Rack) */
+    .logbook-panel {
+      background: linear-gradient(180deg, #181008 0%, #100a05 100%);
+      border: 1.5px solid var(--brass-dark);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .logbook-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 165, 82, 0.22);
+    }
+
+    .logbook-heading {
+      font-family: var(--font-serif);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      color: var(--brass-bright);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-input {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: #0d0804;
+      color: var(--bakelite-ivory);
+      border: 1px solid var(--brass-dark);
+      border-radius: 5px;
+      padding: 5px 9px;
+      width: 170px;
+      max-width: 100%;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brass-bright);
+    }
+
+    .filter-btn,
+    .upload-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--bakelite-ivory);
+      background: #26180c;
+      border: 1px solid var(--brass-mid);
+      border-radius: 5px;
+      padding: 5px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-btn.active {
+      background: var(--brass-mid);
+      color: #160d04;
+      font-weight: 700;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: thin;
+    }
+
+    .cat-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #d4b886;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 165, 82, 0.25);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-chip.active {
+      background: rgba(229, 193, 108, 0.2);
+      border-color: var(--brass-bright);
+      color: #fff2d6;
+    }
+
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .station-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #25180d 0%, #1b1109 100%);
+      border: 1px solid rgba(212, 165, 82, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      text-align: left;
+    }
+
+    .station-card:hover {
+      border-color: var(--brass-bright);
+      background: #2f1f11;
+    }
+
+    .station-card.active {
+      border-color: var(--magic-green);
+      background: linear-gradient(180deg, #2b2312 0%, #1d180c 100%);
+      box-shadow: inset 0 0 12px rgba(44, 255, 127, 0.15);
+    }
+
+    .station-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: #120b05;
+      border: 1px solid var(--brass-dark);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .station-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .station-name {
+      font-family: var(--font-typewriter);
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: #f7ebd2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #b7965d;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-star {
+      background: none;
+      border: none;
+      color: #7d653c;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    .fav-star.saved {
+      color: #ffcf56;
+      text-shadow: 0 0 6px rgba(255, 207, 86, 0.6);
+    }
+
+    .notice-banner {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #f3ce83;
+      background: rgba(255, 174, 52, 0.1);
+      border: 1px dashed rgba(255, 174, 52, 0.45);
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      display: none;
+    }
+
+    /* ============================================================
+       COMPACT MOBILE VIEWPORT OPTIMIZATION (<= 768px)
+       Fits Dial, Controls & Station Logbook cleanly on mobile screens
+       ============================================================ */
+    @media (max-width: 768px) {
+      body {
+        padding: 8px 6px 18px;
+      }
+
+      .radio-cabinet {
+        padding: 10px 9px;
+        border-radius: 14px;
+        border-width: 2px;
+      }
+
+      .screw {
+        width: 9px;
+        height: 9px;
+      }
+      .screw.tl { top: 6px; left: 6px; }
+      .screw.tr { top: 6px; right: 6px; }
+      .screw.bl { bottom: 6px; left: 6px; }
+      .screw.br { bottom: 6px; right: 6px; }
+
+      .cabinet-header {
+        padding: 6px 10px;
+        margin-bottom: 8px;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .pilot-lamp-group {
+        display: none;
+      }
+
+      .brand-plaque {
+        padding: 4px 10px;
+        gap: 7px;
+      }
+
+      .brand-logo-bezel {
+        width: 22px;
+        height: 22px;
+      }
+
+      .brand-title {
+        font-size: 0.76rem;
+        letter-spacing: 0.06em;
+      }
+
+      .source-badge {
+        font-size: 0.64rem;
+        padding: 3px 7px;
+      }
+
+      /* Hide bulky speaker box on mobile so station list stays visible */
+      .receiver-deck {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .speaker-grille {
+        display: none;
+      }
+
+      .dial-housing {
+        padding: 8px 10px;
+        gap: 7px;
+      }
+
+      .magic-eye {
+        width: 34px;
+        height: 34px;
+      }
+
+      .magic-eye::before {
+        width: 10px;
+        height: 10px;
+      }
+
+      .now-playing-title {
+        font-size: 0.94rem;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+      }
+
+      .nixie-counters {
+        width: 100%;
+        justify-content: space-between;
+        padding: 4px 8px;
+      }
+
+      .nixie-val {
+        font-size: 0.82rem;
+      }
+
+      .frequency-glass {
+        height: 48px;
+        padding: 4px 8px;
+      }
+
+      .scale-row.fm {
+        font-size: 0.62rem;
+        margin-bottom: 2px;
+      }
+
+      .scale-ticks {
+        height: 7px;
+        margin-bottom: 2px;
+      }
+
+      .scale-row.am {
+        font-size: 0.58rem;
+      }
+
+      /* Compact Side-by-Side Knobs + Push Buttons */
+      .control-console {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "buttons buttons"
+          "vol tune";
+        gap: 8px;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+      }
+
+      .center-switches {
+        grid-area: buttons;
+        width: 100%;
+        gap: 6px;
+      }
+
+      .bakelite-row {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+
+      .bakelite-btn {
+        padding: 6px 4px;
+        font-size: 0.68rem;
+        text-align: center;
+      }
+
+      .bakelite-btn.primary-play {
+        min-width: 0;
+      }
+
+      .knob-unit.vol-unit {
+        grid-area: vol;
+        justify-content: flex-start;
+      }
+
+      .knob-unit.tune-unit {
+        grid-area: tune;
+        justify-content: flex-end;
+      }
+
+      .rotary-knob {
+        width: 42px;
+        height: 42px;
+      }
+
+      .rotary-knob::after {
+        height: 11px;
+        top: 4px;
+      }
+
+      .knob-plate {
+        font-size: 0.56rem;
+        padding: 1px 6px;
+      }
+
+      .meta-badge {
+        font-size: 0.64rem;
+        padding: 2px 6px;
+      }
+
+      .mini-switch-btn {
+        font-size: 0.62rem;
+        padding: 2px 6px;
+      }
+
+      .logbook-panel {
+        padding: 8px;
+      }
+
+      .logbook-toolbar {
+        margin-bottom: 6px;
+        padding-bottom: 6px;
+      }
+
+      .search-input {
+        width: 100%;
+        flex: 1 1 120px;
+        font-size: 0.72rem;
+        padding: 4px 8px;
+      }
+
+      .station-grid {
+        grid-template-columns: 1fr;
+        max-height: 240px;
+        gap: 6px;
+      }
+
+      .station-card {
+        padding: 6px 8px;
+      }
+
+      .station-thumb {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  </style>
 </head>
-<body class="min-h-screen py-4 px-2 sm:px-6 lg:px-8 flex flex-col items-center justify-start antialiased">
+<body>
+  <main class="radio-cabinet" aria-label="Model 1958 Vacuum-Tube Hi-Fi Receiver">
+    <span class="screw tl"></span>
+    <span class="screw tr"></span>
+    <span class="screw bl"></span>
+    <span class="screw br"></span>
 
-    <!-- Hidden HTML5 Audio Engine -->
-    <audio id="audio-engine" preload="none" crossorigin="anonymous"></audio>
+    <!-- Header Brass Plaque -->
+    <header class="cabinet-header">
+      <div class="pilot-lamp-group">
+        <span class="pilot-jewel"></span>
+        <span>TUBE WARMUP READY • 6.3V AC</span>
+      </div>
 
-    <!-- Hidden File Input for Local .m3u Upload -->
-    <input type="file" id="m3u-file-input" accept=".m3u,.m3u8,audio/x-mpegurl" class="hidden">
+      <div class="brand-plaque">
+        <div class="brand-logo-bezel">
+          <img
+            src="logo.png"
+            alt="Logo"
+            onerror="this.style.display='none'; this.parentElement.innerHTML='📻';"
+          />
+        </div>
+        <span class="brand-title">MODEL 1958 • HI-FI RECEIVER</span>
+      </div>
 
-    <!-- =========================================================================
-         MAIN WALNUT & BRASS VACUUM-TUBE RECEIVER CABINET
-         ========================================================================= -->
-    <div class="walnut-cabinet w-full max-w-6xl rounded-3xl p-3 sm:p-5 lg:p-6 relative">
+      <div class="source-badge" id="sourceIndicator">SOURCE: radio.m3u</div>
+    </header>
 
-        <!-- Decorative Corner Brass Screws -->
-        <div class="brass-screw absolute top-3 left-3"></div>
-        <div class="brass-screw absolute top-3 right-3"></div>
-        <div class="brass-screw absolute bottom-3 left-3"></div>
-        <div class="brass-screw absolute bottom-3 right-3"></div>
+    <!-- Main Receiver Deck -->
+    <section class="receiver-deck">
+      <!-- Speaker Grille (Desktop/Tablet) -->
+      <aside class="speaker-grille" aria-hidden="true">
+        <span class="speaker-emblem">ALNICO V</span>
+        <div class="speaker-cone-shadow"></div>
+        <span class="speaker-emblem">HIGH FIDELITY</span>
+      </aside>
 
-        <!-- TOP ACOUSTIC SPEAKER GRILLE & ENGRAVED BRASS NAMEPLATE -->
-        <div class="speaker-grille rounded-2xl p-3 sm:p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="pilot-lamp lit" id="power-pilot-lamp" title="Vacuum Tube Heater Power: ON"></div>
-                <span class="font-typewriter text-[11px] uppercase tracking-widest text-amber-200/75">
-                    Tube Warmup Ready • 6.3V AC
-                </span>
+      <!-- Backlit Glass Dial -->
+      <div class="dial-housing">
+        <div class="dial-top-telemetry">
+          <div class="magic-eye-wrap">
+            <div class="magic-eye standby" id="magicEye" title="6E5 Signal Indicator"></div>
+            <div class="station-readout">
+              <div class="status-row">
+                <span class="on-air-pill standby" id="onAirBadge">STANDBY</span>
+                <span class="band-tag" id="bandLabel">BAND: ALL</span>
+              </div>
+              <div class="now-playing-title" id="stationTitle">Select a Station to Tune</div>
             </div>
+          </div>
 
-            <!-- Engraved Brass Badge with Brand Logo (logo.png) -->
-            <div class="brass-plate px-4 sm:px-5 py-1.5 rounded-md flex items-center justify-center gap-3">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e1205] border border-[#5c3e06] p-0.5 flex items-center justify-center overflow-hidden shadow-inner shrink-0">
-                    <img
-                        src="logo.png"
-                        alt="Radio Brand Logo"
-                        class="w-full h-full object-contain rounded-full"
-                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                    >
-                    <span class="hidden w-full h-full items-center justify-center text-amber-300" title="Model 1958 Emblem">
-                        <i data-lucide="radio" class="w-4 h-4"></i>
-                    </span>
-                </div>
-                <h1 class="font-brass text-sm sm:text-base md:text-lg font-extrabold tracking-[0.18em] uppercase">
-                    MODEL 1958 • HI-FI RECEIVER
-                </h1>
+          <div class="nixie-counters">
+            <div class="nixie-box">
+              <span class="nixie-label">DIAL FREQ</span>
+              <span class="nixie-val" id="freqReadout">98.4 MHz</span>
             </div>
-
-            <div class="flex items-center gap-2">
-                <span id="playlist-source-badge" class="font-typewriter text-[11px] px-2.5 py-0.5 rounded bg-black/50 border border-amber-700/40 text-amber-300/90">
-                    SOURCE: radio.m3u
-                </span>
+            <div class="nixie-box">
+              <span class="nixie-label">STUDIO TIME</span>
+              <span class="nixie-val clock" id="studioClock">00:00:00</span>
             </div>
+          </div>
         </div>
 
-        <!-- =====================================================================
-             ILLUMINATED GLASS FREQUENCY TUNING DIAL (HERO DISPLAY)
-             ===================================================================== -->
-        <div class="brass-trim p-1.5 rounded-2xl mb-5">
-            <div id="interactive-dial" class="glass-dial rounded-xl p-4 sm:p-5 cursor-crosshair select-none" title="Click or drag along the frequency glass to tune stations">
+        <!-- Illuminated Frequency Scale -->
+        <div class="frequency-glass" id="frequencyDial" title="Click or tap anywhere along the glass dial to tune">
+          <div class="scale-row fm">
+            <span>FM</span>
+            <span>88</span>
+            <span>90</span>
+            <span>92</span>
+            <span>94</span>
+            <span>96</span>
+            <span>98</span>
+            <span>100</span>
+            <span>102</span>
+            <span>104</span>
+            <span>106</span>
+            <span>108 MHz</span>
+          </div>
+          <div class="scale-ticks"></div>
+          <div class="scale-row am">
+            <span>AM</span>
+            <span>540</span>
+            <span>650</span>
+            <span>750</span>
+            <span>850</span>
+            <span>1000</span>
+            <span>1200</span>
+            <span>1400</span>
+            <span>1600 kHz</span>
+          </div>
+          <div class="tuning-needle" id="tuningNeedle"></div>
+        </div>
+      </div>
+    </section>
 
-                <!-- Top Digital-Retro Nixie / Amber LED Telemetry Strip -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-amber-500/25 relative z-10">
-                    
-                    <!-- Left: Magic Eye 6E5 Tube + Station Name -->
-                    <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                        <div id="magic-eye-tube" class="magic-eye shrink-0" title="6E5 Magic Eye Signal Strength Indicator">
-                            <div class="magic-eye-glow"></div>
-                        </div>
+    <!-- Tactile Rotary Knobs & Mechanical Push-Buttons -->
+    <section class="control-console">
+      <!-- Volume Knob -->
+      <div class="knob-unit vol-unit">
+        <div class="knob-column">
+          <div class="rotary-knob" id="volumeKnob" role="slider" aria-label="Volume Control" tabindex="0"></div>
+          <span class="knob-plate">VOLUME</span>
+        </div>
+        <div class="knob-meta">
+          <span class="meta-badge" id="gainLabel">GAIN: 85%</span>
+          <button type="button" class="mini-switch-btn" id="muteBtn">🔊 MUTE</button>
+        </div>
+      </div>
 
-                        <div class="min-w-0 flex-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span id="dial-status-badge" class="font-nixie text-xs px-2 py-0.5 rounded bg-black/60 border border-amber-500/40 text-amber-400 tracking-wider">
-                                    STANDBY
-                                </span>
-                                <span id="dial-category-tag" class="font-typewriter text-xs text-amber-200/80 uppercase tracking-wider truncate">
-                                    SELECT A BAND OR STATION
-                                </span>
-                            </div>
-                            <h2 id="dial-station-name" class="font-nixie text-xl sm:text-2xl md:text-3xl text-amber-300 drop-shadow-[0_0_10px_rgba(251,191,36,0.65)] truncate mt-1">
-                                READY TO TUNE — MODEL 1958
-                            </h2>
-                            <p id="dial-error-banner" class="hidden font-typewriter text-xs text-rose-400 mt-0.5"></p>
-                        </div>
-                    </div>
-
-                    <!-- Right: Frequency MHz Readout & Studio Clock -->
-                    <div class="flex items-center gap-3 shrink-0 bg-black/55 border border-amber-600/35 rounded-xl px-3.5 py-2">
-                        <div class="text-right">
-                            <div class="font-typewriter text-[10px] uppercase tracking-widest text-amber-400/70">DIAL FREQ</div>
-                            <div id="dial-freq-readout" class="font-nixie text-lg sm:text-xl text-amber-300 drop-shadow-[0_0_6px_rgba(245,158,11,0.7)]">
-                                98.4 MHz
-                            </div>
-                        </div>
-                        <div class="h-7 w-px bg-amber-600/30"></div>
-                        <div class="text-right">
-                            <div class="font-typewriter text-[10px] uppercase tracking-widest text-amber-400/70">STUDIO TIME</div>
-                            <div id="studio-clock" class="font-nixie text-lg sm:text-xl text-emerald-400 drop-shadow-[0_0_6px_rgba(52,211,153,0.6)]">
-                                00:00:00
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Printed Vintage Frequency Scale & Gliding Red Needle -->
-                <div class="relative py-3 px-2 sm:px-4 bg-black/35 rounded-lg border border-amber-500/20">
-                    <!-- Gliding Vertical Red Needle -->
-                    <div id="tuning-needle" class="tuning-needle" style="left: 12%;"></div>
-
-                    <!-- FM Band Scale (88 - 108 MHz) -->
-                    <div class="flex justify-between items-center font-nixie text-xs sm:text-sm text-amber-200/95 tracking-wider mb-1.5">
-                        <span class="text-amber-500 font-bold">FM</span>
-                        <span>88</span>
-                        <span>90</span>
-                        <span>92</span>
-                        <span>94</span>
-                        <span>96</span>
-                        <span>98</span>
-                        <span>100</span>
-                        <span>102</span>
-                        <span>104</span>
-                        <span>106</span>
-                        <span>108 <small class="text-[10px] text-amber-400">MHz</small></span>
-                    </div>
-
-                    <!-- Decorative Calibration Tick Marks -->
-                    <div class="w-full h-3 border-y border-amber-400/30 my-1 flex justify-between items-center px-1 opacity-75">
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span><span class="w-px h-1 bg-amber-300/60"></span>
-                        <span class="w-px h-2 bg-amber-300"></span>
-                    </div>
-
-                    <!-- AM / MW Band Scale (540 - 1600 kHz) -->
-                    <div class="flex justify-between items-center font-typewriter text-[11px] sm:text-xs text-amber-300/80 mt-1.5">
-                        <span class="text-emerald-400 font-bold">AM</span>
-                        <span>540</span>
-                        <span>600</span>
-                        <span>700</span>
-                        <span>850</span>
-                        <span>1000</span>
-                        <span>1200</span>
-                        <span>1400</span>
-                        <span>1600 <small class="text-[10px]">kHz</small></span>
-                        <span class="hidden sm:inline text-cyan-300/80 font-bold">SW1 / SW2</span>
-                    </div>
-                </div>
-
-            </div>
+      <!-- Center Bakelite Push-Buttons -->
+      <div class="center-switches">
+        <div class="bakelite-row">
+          <button type="button" class="bakelite-btn" id="prevBtn" title="Previous Station">⏮ PREV</button>
+          <button type="button" class="bakelite-btn primary-play" id="playPauseBtn" title="Play or Stop">▶ PLAY</button>
+          <button type="button" class="bakelite-btn" id="nextBtn" title="Next Station">NEXT ⏭</button>
+          <button type="button" class="bakelite-btn" id="favToggleBtn" title="Bookmark Current Station">☆ FAV</button>
         </div>
 
-        <!-- =====================================================================
-             TACTILE ANALOG CONTROL DECK (ROTARY KNOBS & MECHANICAL PUSH-BUTTONS)
-             ===================================================================== -->
-        <div class="bg-[#231309]/90 border-2 border-[#4d3219] rounded-2xl p-4 sm:p-5 mb-5 shadow-inner">
-            <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
-
-                <!-- LEFT ROTARY CONTROL: VOLUME KNOB -->
-                <div class="flex items-center gap-4">
-                    <div class="flex flex-col items-center">
-                        <div id="volume-knob" class="rotary-knob-outer" title="Drag up/down or scroll wheel to adjust Volume">
-                            <div id="volume-knob-cap" class="rotary-knob-cap" style="transform: rotate(95deg);">
-                                <div class="rotary-knob-notch"></div>
-                            </div>
-                        </div>
-                        <span class="brass-plate text-[10px] font-brass font-bold tracking-widest px-2.5 py-0.5 rounded mt-2">
-                            VOLUME
-                        </span>
-                    </div>
-
-                    <div class="flex flex-col gap-1.5">
-                        <div class="font-nixie text-sm text-amber-300 bg-black/60 border border-amber-700/40 px-2.5 py-1 rounded text-center">
-                            GAIN: <span id="volume-readout">85%</span>
-                        </div>
-                        <button id="mute-switch-btn" onclick="toggleMute()" class="bakelite-btn px-3 py-1.5 rounded-lg font-typewriter text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
-                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-                            <span id="mute-label">MUTE</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- CENTER MECHANICAL PUSH-BUTTON BANK & SLEEP TIMER -->
-                <div class="flex flex-col items-center gap-3 w-full lg:w-auto">
-                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                        <button onclick="playPrevious()" class="bakelite-btn px-3.5 py-2.5 rounded-xl font-typewriter text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" title="Previous Station (Left Arrow)">
-                            <i data-lucide="skip-back" class="w-4 h-4"></i>
-                            <span>PREV</span>
-                        </button>
-
-                        <button id="main-play-btn" onclick="togglePlay()" class="bakelite-btn px-5 py-2.5 rounded-xl font-typewriter text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center gap-2 ring-2 ring-amber-500/50" title="Play / Stop Broadcast (Spacebar)">
-                            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-                            <span id="play-btn-text">PLAY</span>
-                        </button>
-
-                        <button onclick="playNext()" class="bakelite-btn px-3.5 py-2.5 rounded-xl font-typewriter text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" title="Next Station (Right Arrow)">
-                            <span>NEXT</span>
-                            <i data-lucide="skip-forward" class="w-4 h-4"></i>
-                        </button>
-
-                        <button id="active-fav-btn" onclick="toggleCurrentFavorite()" class="bakelite-btn px-3.5 py-2.5 rounded-xl font-typewriter text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" title="Bookmark Active Station">
-                            <i data-lucide="star" class="w-4 h-4"></i>
-                            <span>FAV</span>
-                        </button>
-                    </div>
-
-                    <!-- Sleep Timer Rotary/Toggle Selector -->
-                    <div class="flex items-center gap-2 bg-black/50 border border-amber-700/40 rounded-xl px-3 py-1.5">
-                        <i data-lucide="moon" class="w-3.5 h-3.5 text-amber-400"></i>
-                        <span class="font-typewriter text-[11px] uppercase tracking-wider text-amber-200/80">SLEEP TIMER:</span>
-                        <select id="sleep-timer-select" onchange="setSleepTimer(this.value)" class="bg-[#2a170b] border border-amber-600/50 rounded px-2 py-0.5 font-nixie text-xs text-amber-300 outline-none cursor-pointer">
-                            <option value="0">OFF</option>
-                            <option value="15">15M</option>
-                            <option value="30">30M</option>
-                            <option value="45">45M</option>
-                            <option value="60">60M</option>
-                        </select>
-                        <span id="sleep-countdown" class="hidden font-nixie text-xs text-emerald-400 ml-1"></span>
-                    </div>
-                </div>
-
-                <!-- RIGHT ROTARY CONTROL: STATION TUNING KNOB -->
-                <div class="flex items-center gap-4">
-                    <div class="flex flex-col gap-1.5 text-right">
-                        <div class="font-nixie text-xs text-amber-300 bg-black/60 border border-amber-700/40 px-2.5 py-1 rounded">
-                            CH: <span id="channel-index-readout">00 / 00</span>
-                        </div>
-                        <span class="font-typewriter text-[10px] text-amber-200/70">
-                            Drag or Scroll Knob
-                        </span>
-                    </div>
-
-                    <div class="flex flex-col items-center">
-                        <div id="tuning-knob" class="rotary-knob-outer" title="Drag or scroll wheel to step through stations">
-                            <div id="tuning-knob-cap" class="rotary-knob-cap" style="transform: rotate(-45deg);">
-                                <div class="rotary-knob-notch"></div>
-                            </div>
-                        </div>
-                        <span class="brass-plate text-[10px] font-brass font-bold tracking-widest px-2.5 py-0.5 rounded mt-2">
-                            TUNING
-                        </span>
-                    </div>
-                </div>
-
-            </div>
+        <div class="sleep-bar">
+          <label for="sleepSelect">⏲ SLEEP TIMER:</label>
+          <select id="sleepSelect" class="sleep-select">
+            <option value="0">OFF</option>
+            <option value="15">15 MIN</option>
+            <option value="30">30 MIN</option>
+            <option value="45">45 MIN</option>
+            <option value="60">60 MIN</option>
+          </select>
+          <span id="sleepCountdown"></span>
         </div>
+      </div>
 
-        <!-- =====================================================================
-             CORS / LOCAL FILE NOTICE BANNER (SHOWN ONLY IF ./radio.m3u IS BLOCKED)
-             ===================================================================== -->
-        <div id="cors-info-banner" class="hidden mb-4 rounded-xl bg-amber-950/85 border border-amber-500/50 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div class="flex items-start gap-2.5 text-xs font-typewriter text-amber-100">
-                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-                <div>
-                    <strong class="text-amber-300">DIRECT FILE MODE NOTICE:</strong> Browser security blocks automatic <code class="bg-black/50 px-1 rounded">fetch('./radio.m3u')</code> over <code class="bg-black/50 px-1 rounded">file://</code>. Built-in demo stations are loaded, or click <strong>LOAD .M3U FILE</strong> to select your local playlist directly.
-                </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button onclick="document.getElementById('m3u-file-input').click()" class="bakelite-btn px-3 py-1.5 rounded-lg font-typewriter text-xs font-bold uppercase whitespace-nowrap">
-                    LOAD .M3U FILE
-                </button>
-                <button onclick="document.getElementById('cors-info-banner').classList.add('hidden')" class="p-1 text-amber-300 hover:text-white" title="Dismiss">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
+      <!-- Tuning Knob -->
+      <div class="knob-unit tune-unit">
+        <div class="knob-meta" style="text-align: right;">
+          <span class="meta-badge" id="channelCounter">CH: 00 / 00</span>
+          <span style="font-size: 0.62rem; color: #9c7d48;">Drag / Scroll</span>
         </div>
-
-        <!-- =====================================================================
-             LOWER DECK: MECHANICAL STATION PRESET RACK & LOGBOOK
-             ===================================================================== -->
-        <div class="bg-[#1b0f08] border-2 border-[#4a3018] rounded-2xl p-4 sm:p-5">
-
-            <!-- Search, Reload & Load .M3U Toolbar -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-4 border-b border-amber-800/40">
-                <div class="flex items-center gap-2.5">
-                    <div class="brass-plate px-3 py-1 rounded text-xs font-brass font-bold tracking-wider">
-                        STATION LOGBOOK
-                    </div>
-                    <span id="station-count-label" class="font-typewriter text-xs text-amber-300/80">
-                        0 Stations Logged
-                    </span>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <!-- Search Input -->
-                    <div class="relative flex-1 sm:w-64">
-                        <i data-lucide="search" class="w-3.5 h-3.5 text-amber-700 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input
-                            type="text"
-                            id="station-search-input"
-                            placeholder="Find Station..."
-                            class="w-full bg-[#f5ebd6] text-[#24170c] placeholder-[#7c6344] font-typewriter text-xs rounded-lg pl-8 pr-7 py-2 border border-[#7c613e] outline-none focus:ring-2 focus:ring-amber-500"
-                        >
-                        <button id="clear-search-btn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[#6e5334] hover:text-black">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-
-                    <!-- Reload Root radio.m3u -->
-                    <button onclick="loadRootM3U()" class="bakelite-btn px-3 py-2 rounded-lg font-typewriter text-xs font-bold uppercase flex items-center gap-1.5" title="Re-fetch ./radio.m3u from root directory">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                        <span class="hidden sm:inline">RELOAD</span>
-                    </button>
-
-                    <!-- Load Local .m3u File Button -->
-                    <button onclick="document.getElementById('m3u-file-input').click()" class="bakelite-btn px-3.5 py-2 rounded-lg font-typewriter text-xs font-bold uppercase flex items-center gap-1.5">
-                        <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-800"></i>
-                        <span>LOAD .M3U FILE</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Category Band Filter Tabs -->
-            <div id="category-tabs-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4">
-                <!-- Dynamic Category Bakelite Tabs injected via JS -->
-            </div>
-
-            <!-- Ivory Bakelite Station Preset Grid -->
-            <div id="stations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <!-- Station Preset Cards injected via JS -->
-            </div>
-
-            <!-- Empty State -->
-            <div id="empty-state" class="hidden flex-col items-center justify-center py-12 text-center">
-                <p class="font-typewriter text-sm text-amber-200/80 mb-3">
-                    No radio broadcasts match your current dial filter.
-                </p>
-                <button onclick="resetAllFilters()" class="bakelite-btn px-4 py-2 rounded-lg font-typewriter text-xs font-bold uppercase">
-                    RESET ALL BANDS
-                </button>
-            </div>
-
+        <div class="knob-column">
+          <div class="rotary-knob" id="tuningKnob" role="slider" aria-label="Station Tuning Knob" tabindex="0"></div>
+          <span class="knob-plate">TUNING</span>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <script>
-        /**
-         * ============================================================================
-         * MODEL 1958 VACUUM-TUBE RECEIVER — CORE LOGIC & AUDIO ENGINE
-         * ============================================================================
-         */
+    <!-- Station Logbook -->
+    <section class="logbook-panel">
+      <div class="logbook-toolbar">
+        <span class="logbook-heading">📜 STATION LOGBOOK</span>
+        <div class="toolbar-actions">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search station or band..." />
+          <button type="button" class="filter-btn" id="favFilterBtn">★ FAVORITES</button>
+          <label class="upload-label" for="m3uFileInput">📂 LOAD .M3U</label>
+          <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,text/plain" hidden />
+        </div>
+      </div>
 
-        // Curated Built-in Demo Stations (English, Hindi, Bengali, Jazz/Chill)
-        const CURATED_DEMO_M3U = `#EXTM3U
-#EXTINF:-1 tvg-logo="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop" group-title="Jazz & Lounge",SomaFM Sonic Universe (Nu-Jazz & Lounge)
-https://ice1.somafm.com/sonicuniverse-128-mp3
-#EXTINF:-1 tvg-logo="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=200&h=200&fit=crop" group-title="Jazz & Lounge",SomaFM Groove Salad (Classic Downtempo)
+      <div class="notice-banner" id="noticeBanner"></div>
+      <div class="category-pills" id="categoryPills"></div>
+      <div class="station-grid" id="stationGrid"></div>
+    </section>
+  </main>
+
+  <audio id="radioAudio" preload="none" playsinline></audio>
+
+  <script>
+    const FALLBACK_M3U = `#EXTM3U
+#EXTINF:-1 tvg-logo="icon.png" group-title="Ambient & Lo-Fi",Groove Salad • SomaFM
 https://ice1.somafm.com/groovesalad-128-mp3
-#EXTINF:-1 tvg-logo="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=200&h=200&fit=crop" group-title="English Classics",SomaFM Left Coast 70s (70s Album Rock)
+#EXTINF:-1 tvg-logo="icon.png" group-title="Jazz & Lounge",Secret Agent • SomaFM
+https://ice1.somafm.com/secretagent-128-mp3
+#EXTINF:-1 tvg-logo="icon.png" group-title="Classical",Drone Zone • SomaFM
+https://ice1.somafm.com/dronezone-128-mp3
+#EXTINF:-1 tvg-logo="icon.png" group-title="Retro Hits",Left Coast 70s • SomaFM
 https://ice1.somafm.com/seventies-128-mp3
-#EXTINF:-1 tvg-logo="https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=200&h=200&fit=crop" group-title="English Classics",SomaFM Boot Liquor (Americana & Roots)
-https://ice1.somafm.com/bootliquor-128-mp3
-#EXTINF:-1 tvg-logo="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&h=200&fit=crop" group-title="Hindi Retro",Radio Namkin (Golden Hindi Classics)
-https://stream.zeno.fm/0r0xa792kwzuv
-#EXTINF:-1 tvg-logo="https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=200&h=200&fit=crop" group-title="Hindi Retro",Mirchi Love Hindi (Melodious Hits)
-https://stream.zeno.fm/2y260792kwzuv
-#EXTINF:-1 tvg-logo="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=200&h=200&fit=crop" group-title="Bengali",Radio Bangla Net (Bengali Heritage & Songs)
-https://stream.zeno.fm/4d786792kwzuv
-#EXTINF:-1 tvg-logo="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=200&h=200&fit=crop" group-title="Bengali",Robichhaya (Rabindra Sangeet Broadcast)
-https://stream.zeno.fm/8m451792kwzuv
 `;
 
-        const state = {
-            stations: [],
-            filteredStations: [],
-            favorites: JSON.parse(localStorage.getItem('vintage_radio_favorites') || '[]'),
-            selectedCategory: 'ALL BANDS',
-            searchQuery: '',
-            currentStation: null,
-            isPlaying: false,
-            hlsInstance: null,
-            volume: parseFloat(localStorage.getItem('vintage_radio_volume') || '0.85'),
-            tuningAngle: -45,
-            sleepRemaining: 0,
-            sleepInterval: null,
-            retryCount: 0,
-            maxRetries: 2
+    const state = {
+      stations: [],
+      filtered: [],
+      currentIndex: -1,
+      isPlaying: false,
+      volume: 0.85,
+      isMuted: false,
+      activeCategory: "ALL",
+      onlyFavorites: false,
+      searchQuery: "",
+      favorites: new Set(JSON.parse(localStorage.getItem("vintage_radio_favs_v1") || "[]")),
+      hls: null,
+      sleepTimerId: null,
+      sleepEndTime: null,
+      sleepTickId: null,
+      knobAngleTune: 0
+    };
+
+    const el = {
+      audio: document.getElementById("radioAudio"),
+      sourceIndicator: document.getElementById("sourceIndicator"),
+      magicEye: document.getElementById("magicEye"),
+      onAirBadge: document.getElementById("onAirBadge"),
+      bandLabel: document.getElementById("bandLabel"),
+      stationTitle: document.getElementById("stationTitle"),
+      freqReadout: document.getElementById("freqReadout"),
+      studioClock: document.getElementById("studioClock"),
+      frequencyDial: document.getElementById("frequencyDial"),
+      tuningNeedle: document.getElementById("tuningNeedle"),
+      volumeKnob: document.getElementById("volumeKnob"),
+      tuningKnob: document.getElementById("tuningKnob"),
+      gainLabel: document.getElementById("gainLabel"),
+      muteBtn: document.getElementById("muteBtn"),
+      prevBtn: document.getElementById("prevBtn"),
+      playPauseBtn: document.getElementById("playPauseBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      favToggleBtn: document.getElementById("favToggleBtn"),
+      sleepSelect: document.getElementById("sleepSelect"),
+      sleepCountdown: document.getElementById("sleepCountdown"),
+      channelCounter: document.getElementById("channelCounter"),
+      searchInput: document.getElementById("searchInput"),
+      favFilterBtn: document.getElementById("favFilterBtn"),
+      m3uFileInput: document.getElementById("m3uFileInput"),
+      noticeBanner: document.getElementById("noticeBanner"),
+      categoryPills: document.getElementById("categoryPills"),
+      stationGrid: document.getElementById("stationGrid")
+    };
+
+    function updateClock() {
+      const now = new Date();
+      el.studioClock.textContent = now.toTimeString().slice(0, 8);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function showNotice(msg) {
+      if (!msg) {
+        el.noticeBanner.style.display = "none";
+        return;
+      }
+      el.noticeBanner.textContent = msg;
+      el.noticeBanner.style.display = "block";
+    }
+
+    function parseM3U(content) {
+      const lines = content.split(/\r?\n/);
+      const parsed = [];
+      let pendingMeta = null;
+
+      for (let rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        if (line.startsWith("#EXTINF:")) {
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          const commaIdx = line.indexOf(",");
+          const title = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "Unknown Station";
+          pendingMeta = {
+            name: title || "Untitled Station",
+            logo: (logoMatch && logoMatch[1].trim()) ? logoMatch[1].trim() : "icon.png",
+            group: (groupMatch && groupMatch[1].trim()) ? groupMatch[1].trim() : "General"
+          };
+        } else if (!line.startsWith("#")) {
+          const meta = pendingMeta || {
+            name: `Station ${parsed.length + 1}`,
+            logo: "icon.png",
+            group: "General"
+          };
+          parsed.push({
+            id: `${meta.name}::${line}`,
+            name: meta.name,
+            logo: meta.logo,
+            group: meta.group,
+            url: line
+          });
+          pendingMeta = null;
+        }
+      }
+      return parsed;
+    }
+
+    async function loadPlaylistFromRoot() {
+      try {
+        const res = await fetch("radio.m3u", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const stations = parseM3U(text);
+        if (!stations.length) throw new Error("Empty M3U playlist");
+        el.sourceIndicator.textContent = "SOURCE: radio.m3u";
+        showNotice("");
+        setStations(stations);
+      } catch (err) {
+        el.sourceIndicator.textContent = "SOURCE: DEMO PRESETS";
+        showNotice("Could not auto-fetch radio.m3u (use a local/web server or click 'LOAD .M3U' to open your file). Loaded built-in demo stations.");
+        setStations(parseM3U(FALLBACK_M3U));
+      }
+    }
+
+    function setStations(stations) {
+      state.stations = stations;
+      state.activeCategory = "ALL";
+      buildCategories();
+      applyFilters();
+      if (state.stations.length > 0) {
+        selectStation(0, false);
+      }
+    }
+
+    function buildCategories() {
+      const groups = ["ALL", ...new Set(state.stations.map(s => s.group))];
+      el.categoryPills.innerHTML = "";
+      groups.forEach(group => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-chip ${state.activeCategory === group ? "active" : ""}`;
+        btn.textContent = group.toUpperCase();
+        btn.addEventListener("click", () => {
+          state.activeCategory = group;
+          buildCategories();
+          applyFilters();
+        });
+        el.categoryPills.appendChild(btn);
+      });
+    }
+
+    function applyFilters() {
+      const q = state.searchQuery.toLowerCase();
+      state.filtered = state.stations.filter(st => {
+        const matchCat = state.activeCategory === "ALL" || st.group === state.activeCategory;
+        const matchFav = !state.onlyFavorites || state.favorites.has(st.id);
+        const matchQuery = !q || st.name.toLowerCase().includes(q) || st.group.toLowerCase().includes(q);
+        return matchCat && matchFav && matchQuery;
+      });
+      renderStationList();
+    }
+
+    function renderStationList() {
+      el.stationGrid.innerHTML = "";
+      const activeStation = state.stations[state.currentIndex];
+
+      if (!state.filtered.length) {
+        el.stationGrid.innerHTML = `<div style="color:#b7965d;font-size:0.78rem;padding:10px;">No stations match the current filter.</div>`;
+        return;
+      }
+
+      state.filtered.forEach(st => {
+        const globalIdx = state.stations.indexOf(st);
+        const isCurrent = activeStation && activeStation.id === st.id;
+        const isFav = state.favorites.has(st.id);
+
+        const card = document.createElement("div");
+        card.className = `station-card ${isCurrent ? "active" : ""}`;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+
+        const img = document.createElement("img");
+        img.className = "station-thumb";
+        img.src = st.logo || "icon.png";
+        img.alt = "";
+        img.onerror = function () {
+          if (!this.dataset.fallbackTried) {
+            this.dataset.fallbackTried = "1";
+            this.src = "icon.png";
+          } else {
+            this.style.display = "none";
+          }
         };
 
-        const audio = document.getElementById('audio-engine');
+        const info = document.createElement("div");
+        info.className = "station-info";
+        info.innerHTML = `
+          <div class="station-name">${escapeHtml(st.name)}</div>
+          <div class="station-sub">CH ${String(globalIdx + 1).padStart(2, "0")} • ${escapeHtml(st.group)}</div>
+        `;
 
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            startStudioClock();
-            initAudioEngine();
-            initRotaryKnobs();
-            initInteractiveDial();
-            initEventListeners();
-            setVolume(state.volume);
-            loadRootM3U();
+        const starBtn = document.createElement("button");
+        starBtn.type = "button";
+        starBtn.className = `fav-star ${isFav ? "saved" : ""}`;
+        starBtn.textContent = isFav ? "★" : "☆";
+        starBtn.title = isFav ? "Remove from Favorites" : "Save to Favorites";
+        starBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleFavorite(st.id);
         });
 
-        /* =========================================================================
-           1. STUDIO CLOCK & M3U LOADER
-           ========================================================================= */
-        function startStudioClock() {
-            const clockEl = document.getElementById('studio-clock');
-            const tick = () => {
-                clockEl.textContent = new Date().toLocaleTimeString('en-US', { hour12: false });
-            };
-            tick();
-            setInterval(tick, 1000);
-        }
+        card.appendChild(img);
+        card.appendChild(info);
+        card.appendChild(starBtn);
 
-        async function loadRootM3U() {
-            try {
-                setDialStatus('TUNING...', 'tuning');
-                const response = await fetch(`./radio.m3u?t=${Date.now()}`);
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const text = await response.text();
-                const parsed = parseM3U(text);
-                if (parsed.length === 0) throw new Error('No valid streams found in radio.m3u');
+        card.addEventListener("click", () => selectStation(globalIdx, true));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectStation(globalIdx, true);
+          }
+        });
 
-                document.getElementById('playlist-source-badge').textContent = 'SOURCE: radio.m3u';
-                document.getElementById('cors-info-banner').classList.add('hidden');
-                applyPlaylist(parsed);
-                if (!state.currentStation) setDialStatus('STANDBY', 'idle');
-            } catch (err) {
-                console.warn('Auto-fetch ./radio.m3u unavailable:', err.message);
-                document.getElementById('playlist-source-badge').textContent = 'SOURCE: DEMO ARCHIVE';
-                document.getElementById('cors-info-banner').classList.remove('hidden');
-                const demoStations = parseM3U(CURATED_DEMO_M3U);
-                applyPlaylist(demoStations);
-                if (!state.currentStation) setDialStatus('STANDBY', 'idle');
-            }
-        }
+        el.stationGrid.appendChild(card);
+      });
+    }
 
-        function parseM3U(content) {
-            const lines = content.split(/\r?\n/);
-            const list = [];
-            let meta = null;
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
 
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i].trim();
-                if (!line) continue;
+    function updateDialPosition(index) {
+      const total = Math.max(1, state.stations.length);
+      const ratio = total === 1 ? 0.5 : index / (total - 1);
+      const leftPct = 6 + ratio * 88;
+      el.tuningNeedle.style.left = `${leftPct.toFixed(1)}%`;
 
-                if (line.startsWith('#EXTINF:')) {
-                    const commaIdx = line.lastIndexOf(',');
-                    const header = commaIdx !== -1 ? line.substring(0, commaIdx) : line;
-                    const title = commaIdx !== -1 ? line.substring(commaIdx + 1).trim() : 'Unnamed Broadcast';
+      const fmFreq = (88.1 + ratio * 19.8).toFixed(1);
+      el.freqReadout.textContent = `${fmFreq} MHz`;
+      el.channelCounter.textContent = `CH: ${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
 
-                    const logoMatch = header.match(/tvg-logo=["']([^"']*)["']/i);
-                    const groupMatch = header.match(/group-title=["']([^"']*)["']/i);
+      state.knobAngleTune = -135 + ratio * 270;
+      el.tuningKnob.style.transform = `rotate(${state.knobAngleTune}deg)`;
+    }
 
-                    meta = {
-                        name: title || 'Unnamed Broadcast',
-                        logo: logoMatch && logoMatch[1] ? logoMatch[1].trim() : '',
-                        category: groupMatch && groupMatch[1] ? groupMatch[1].trim() : 'General Band'
-                    };
-                } else if (!line.startsWith('#')) {
-                    const url = line;
-                    const idx = list.length;
-                    // Assign a realistic FM frequency between 88.1 and 107.9 MHz
-                    const freqVal = (88.1 + ((idx * 1.7) % 19.8)).toFixed(1);
-                    list.push({
-                        name: meta ? meta.name : extractHostName(url),
-                        logo: meta ? meta.logo : '',
-                        category: meta ? meta.category : 'General Band',
-                        url: url,
-                        freq: `${freqVal} MHz`
-                    });
-                    meta = null;
-                }
-            }
-            return list;
-        }
+    function selectStation(index, autoplay = true) {
+      if (index < 0 || index >= state.stations.length) return;
+      state.currentIndex = index;
+      const st = state.stations[index];
 
-        function extractHostName(url) {
-            try {
-                return new URL(url).hostname.replace('www.', '');
-            } catch {
-                return 'Shortwave Relay';
-            }
-        }
+      el.stationTitle.textContent = st.name;
+      el.bandLabel.textContent = `BAND: ${st.group.toUpperCase()}`;
+      updateDialPosition(index);
+      updateFavButtonState();
+      renderStationList();
+      updateMediaSession(st);
 
-        function applyPlaylist(stations) {
-            state.stations = stations;
-            state.selectedCategory = 'ALL BANDS';
-            renderCategoryTabs();
-            filterAndRenderStations();
-        }
+      if (autoplay) {
+        playStream(st);
+      }
+    }
 
-        /* =========================================================================
-           2. CATEGORY BAND TABS & BAKELITE STATION PRESET RACK
-           ========================================================================= */
-        function renderCategoryTabs() {
-            const container = document.getElementById('category-tabs-container');
-            const bands = new Set(['ALL BANDS', 'FAVORITES']);
-            state.stations.forEach(s => {
-                if (s.category) bands.add(s.category);
-            });
+    function playStream(station) {
+      if (!station) return;
+      setPlaybackStatus("TUNING...", true);
 
-            container.innerHTML = '';
-            bands.forEach(band => {
-                const active = state.selectedCategory === band;
-                const btn = document.createElement('button');
-                btn.className = `bakelite-btn px-3.5 py-1.5 rounded-lg font-typewriter text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 ${
-                    active ? 'pressed !bg-amber-300 !border-amber-700 ring-2 ring-amber-500/60' : ''
-                }`;
+      if (state.hls) {
+        state.hls.destroy();
+        state.hls = null;
+      }
 
-                if (band === 'FAVORITES') {
-                    btn.innerHTML = `<i data-lucide="star" class="w-3.5 h-3.5 ${active ? 'fill-amber-800 text-amber-900' : 'text-amber-700'}"></i> <span>FAVORITES</span>`;
-                } else {
-                    btn.textContent = band;
-                }
+      el.audio.pause();
+      el.audio.removeAttribute("src");
+      el.audio.load();
 
-                btn.onclick = () => {
-                    state.selectedCategory = band;
-                    renderCategoryTabs();
-                    filterAndRenderStations();
-                };
-                container.appendChild(btn);
-            });
-            lucide.createIcons();
-        }
+      const url = station.url;
+      const isHls = /\.m3u8(\?|$)/i.test(url);
 
-        function filterAndRenderStations() {
-            const q = state.searchQuery.toLowerCase().trim();
-            state.filteredStations = state.stations.filter(s => {
-                if (state.selectedCategory === 'FAVORITES') {
-                    if (!state.favorites.includes(s.url)) return false;
-                } else if (state.selectedCategory !== 'ALL BANDS') {
-                    if (s.category !== state.selectedCategory) return false;
-                }
-
-                if (q) {
-                    const matchName = s.name.toLowerCase().includes(q);
-                    const matchCat = s.category.toLowerCase().includes(q);
-                    if (!matchName && !matchCat) return false;
-                }
-                return true;
-            });
-
-            document.getElementById('station-count-label').textContent =
-                `${state.filteredStations.length} ${state.filteredStations.length === 1 ? 'Station' : 'Stations'} Logged`;
-
-            updateChannelIndexReadout();
-            renderStationCards();
-        }
-
-        function renderStationCards() {
-            const grid = document.getElementById('stations-grid');
-            const empty = document.getElementById('empty-state');
-            grid.innerHTML = '';
-
-            if (state.filteredStations.length === 0) {
-                grid.classList.add('hidden');
-                empty.classList.remove('hidden');
-                empty.classList.add('flex');
-                return;
-            }
-
-            grid.classList.remove('hidden');
-            empty.classList.add('hidden');
-            empty.classList.remove('flex');
-
-            state.filteredStations.forEach((station, index) => {
-                const isActive = state.currentStation && state.currentStation.url === station.url;
-                const isFav = state.favorites.includes(station.url);
-                const initials = getInitials(station.name);
-
-                const card = document.createElement('div');
-                card.className = `preset-tab rounded-xl p-3 cursor-pointer flex items-center gap-3 relative ${
-                    isActive ? 'active-preset' : ''
-                }`;
-
-                card.onclick = (e) => {
-                    if (e.target.closest('.star-btn')) return;
-                    tuneToStation(station, index);
-                };
-
-                card.innerHTML = `
-                    <!-- Pilot Indicator Lamp + Artwork (uses tvg-logo or falls back to icon.png -> vintage radio icon) -->
-                    <div class="relative w-12 h-12 rounded-lg bg-[#2a180c] border border-[#755a38] overflow-hidden shrink-0 flex items-center justify-center shadow-inner">
-                        <img
-                            src="${escapeHtml(station.logo || 'icon.png')}"
-                            alt="${escapeHtml(station.name)}"
-                            class="w-full h-full object-cover sepia-[.2]"
-                            loading="lazy"
-                            onerror="if (!this.dataset.triedFallback) { this.dataset.triedFallback = 'true'; this.src = 'icon.png'; } else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }"
-                        >
-                        <div class="hidden w-full h-full flex-col items-center justify-center text-amber-300 bg-[#231309]">
-                            <i data-lucide="radio" class="w-5 h-5 mb-0.5 text-amber-400"></i>
-                            <span class="font-brass font-bold text-[9px] tracking-wider">${escapeHtml(initials)}</span>
-                        </div>
-                    </div>
-
-                    <!-- Station Info -->
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2">
-                            <span class="pilot-lamp ${isActive ? 'lit' : ''}"></span>
-                            <span class="font-nixie text-[11px] font-bold text-[#6e471b]">
-                                ${escapeHtml(station.freq)}
-                            </span>
-                            <span class="font-typewriter text-[10px] uppercase px-1.5 py-0.2 bg-[#d8c39e] text-[#3d2812] rounded border border-[#a88e65] truncate">
-                                ${escapeHtml(station.category)}
-                            </span>
-                        </div>
-                        <h3 class="font-typewriter font-bold text-sm text-[#1f1207] truncate mt-1" title="${escapeHtml(station.name)}">
-                            ${escapeHtml(station.name)}
-                        </h3>
-                    </div>
-
-                    <!-- Favorite Star Button -->
-                    <button
-                        onclick="toggleFavorite('${escapeJsString(station.url)}')"
-                        class="star-btn p-1.5 rounded-lg hover:bg-black/10 text-[#6e502c] transition shrink-0"
-                        title="${isFav ? 'Remove Bookmark' : 'Bookmark Station'}"
-                    >
-                        <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-600 text-amber-700' : ''}"></i>
-                    </button>
-                `;
-
-                grid.appendChild(card);
-            });
-
-            lucide.createIcons();
-        }
-
-        /* =========================================================================
-           3. TUNING NEEDLE, AUDIO ENGINE & HLS STREAMING
-           ========================================================================= */
-        function isHLS(url) {
-            return /\.m3u8(\?.*)?$/i.test(url);
-        }
-
-        function tuneToStation(station, listIndex = -1, isRetry = false) {
-            if (!isRetry && state.currentStation && state.currentStation.url === station.url) {
-                togglePlay();
-                return;
-            }
-
-            if (!isRetry) state.retryCount = 0;
-
-            state.currentStation = station;
-            document.getElementById('dial-station-name').textContent = station.name.toUpperCase();
-            document.getElementById('dial-category-tag').textContent = `BAND: ${station.category.toUpperCase()}`;
-            document.getElementById('dial-freq-readout').textContent = station.freq;
-            hideDialError();
-
-            // Move Red Tuning Needle smoothly along the glass scale (8% to 92%)
-            const idx = listIndex !== -1
-                ? listIndex
-                : state.filteredStations.findIndex(s => s.url === station.url);
-            const total = Math.max(state.filteredStations.length, 1);
-            const ratio = total > 1 ? Math.max(0, idx) / (total - 1) : 0.5;
-            const needlePercent = 8 + ratio * 84;
-            document.getElementById('tuning-needle').style.left = `${needlePercent}%`;
-
-            updateChannelIndexReadout();
-            updateActiveFavButton();
-            setDialStatus(isRetry ? 'RE-TUNING...' : 'TUNING...', 'tuning');
-
-            if (state.hlsInstance) {
-                state.hlsInstance.destroy();
-                state.hlsInstance = null;
-            }
-
-            audio.pause();
-            audio.removeAttribute('src');
-            audio.load();
-
-            if (isHLS(station.url) && typeof Hls !== 'undefined' && Hls.isSupported()) {
-                const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
-                state.hlsInstance = hls;
-                hls.loadSource(station.url);
-                hls.attachMedia(audio);
-
-                hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                    audio.play().catch(handlePlaybackError);
-                });
-
-                hls.on(Hls.Events.ERROR, (event, data) => {
-                    if (data.fatal) {
-                        hls.destroy();
-                        attemptReconnect('SIGNAL LOST — HLS STREAM OFFLINE');
-                    }
-                });
+      if (isHls && window.Hls && Hls.isSupported()) {
+        const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+        state.hls = hls;
+        hls.loadSource(url);
+        hls.attachMedia(el.audio);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          el.audio.play().catch(() => setPlaybackStatus("CLICK PLAY", false));
+        });
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              hls.startLoad();
+            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+              hls.recoverMediaError();
             } else {
-                audio.src = station.url;
-                audio.play().catch(handlePlaybackError);
+              setPlaybackStatus("SIGNAL LOST", false);
             }
+          }
+        });
+      } else {
+        el.audio.src = url;
+        el.audio.play().catch(() => setPlaybackStatus("CLICK PLAY", false));
+      }
+    }
 
-            renderStationCards();
+    function stopStream() {
+      if (state.hls) {
+        state.hls.destroy();
+        state.hls = null;
+      }
+      el.audio.pause();
+      setPlaybackStatus("STANDBY", false);
+    }
+
+    function setPlaybackStatus(label, active) {
+      state.isPlaying = active && label === "ON AIR • LIVE";
+      el.onAirBadge.textContent = label;
+      el.onAirBadge.classList.toggle("standby", !active);
+      el.magicEye.classList.toggle("tuning", label === "TUNING...");
+      el.playPauseBtn.textContent = active ? "⏹ STOP" : "▶ PLAY";
+      el.playPauseBtn.classList.toggle("active", active);
+    }
+
+    el.audio.addEventListener("playing", () => setPlaybackStatus("ON AIR • LIVE", true));
+    el.audio.addEventListener("waiting", () => setPlaybackStatus("TUNING...", true));
+    el.audio.addEventListener("pause", () => setPlaybackStatus("STANDBY", false));
+    el.audio.addEventListener("error", () => setPlaybackStatus("NO SIGNAL", false));
+
+    function toggleFavorite(stationId) {
+      if (state.favorites.has(stationId)) {
+        state.favorites.delete(stationId);
+      } else {
+        state.favorites.add(stationId);
+      }
+      localStorage.setItem("vintage_radio_favs_v1", JSON.stringify([...state.favorites]));
+      updateFavButtonState();
+      applyFilters();
+    }
+
+    function updateFavButtonState() {
+      const st = state.stations[state.currentIndex];
+      const isFav = st && state.favorites.has(st.id);
+      el.favToggleBtn.textContent = isFav ? "★ SAVED" : "☆ FAV";
+      el.favToggleBtn.classList.toggle("active", Boolean(isFav));
+    }
+
+    function setVolume(val) {
+      state.volume = Math.max(0, Math.min(1, val));
+      el.audio.volume = state.isMuted ? 0 : state.volume;
+      const pct = Math.round(state.volume * 100);
+      el.gainLabel.textContent = state.isMuted ? "GAIN: MUTE" : `GAIN: ${pct}%`;
+      const deg = -135 + state.volume * 270;
+      el.volumeKnob.style.transform = `rotate(${deg}deg)`;
+    }
+    setVolume(0.85);
+
+    el.muteBtn.addEventListener("click", () => {
+      state.isMuted = !state.isMuted;
+      el.muteBtn.textContent = state.isMuted ? "🔇 UNMUTE" : "🔊 MUTE";
+      setVolume(state.volume);
+    });
+
+    // Rotary Knob Drag & Wheel Interaction
+    function bindRotaryKnob(knobEl, onDelta) {
+      let dragging = false;
+      let startY = 0;
+
+      const onDown = (clientY) => {
+        dragging = true;
+        startY = clientY;
+      };
+      const onMove = (clientY) => {
+        if (!dragging) return;
+        const dy = startY - clientY;
+        if (Math.abs(dy) >= 4) {
+          onDelta(dy * 0.008);
+          startY = clientY;
         }
+      };
+      const onUp = () => { dragging = false; };
 
-        function attemptReconnect(errorText) {
-            if (state.currentStation && state.retryCount < state.maxRetries) {
-                state.retryCount++;
-                setDialStatus('RE-TUNING...', 'tuning');
-                setTimeout(() => {
-                    if (state.currentStation) tuneToStation(state.currentStation, -1, true);
-                }, 2000);
-            } else {
-                setDialStatus('SIGNAL LOST', 'error');
-                showDialError(errorText);
-            }
+      knobEl.addEventListener("mousedown", (e) => onDown(e.clientY));
+      window.addEventListener("mousemove", (e) => onMove(e.clientY));
+      window.addEventListener("mouseup", onUp);
+
+      knobEl.addEventListener("touchstart", (e) => {
+        if (e.touches[0]) onDown(e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (dragging && e.touches[0]) onMove(e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener("touchend", onUp);
+
+      knobEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        onDelta(e.deltaY < 0 ? 0.06 : -0.06);
+      }, { passive: false });
+    }
+
+    bindRotaryKnob(el.volumeKnob, (delta) => setVolume(state.volume + delta));
+
+    let tuneAccumulator = 0;
+    bindRotaryKnob(el.tuningKnob, (delta) => {
+      tuneAccumulator += delta;
+      if (Math.abs(tuneAccumulator) >= 0.14 && state.stations.length > 0) {
+        const step = tuneAccumulator > 0 ? 1 : -1;
+        tuneAccumulator = 0;
+        const nextIdx = (state.currentIndex + step + state.stations.length) % state.stations.length;
+        selectStation(nextIdx, true);
+      }
+    });
+
+    // Click / Tap directly along Frequency Dial Glass
+    el.frequencyDial.addEventListener("click", (e) => {
+      if (!state.stations.length) return;
+      const rect = el.frequencyDial.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const idx = Math.min(state.stations.length - 1, Math.floor(ratio * state.stations.length));
+      selectStation(idx, true);
+    });
+
+    // Mechanical Push-Buttons
+    el.playPauseBtn.addEventListener("click", () => {
+      if (el.onAirBadge.textContent !== "STANDBY" && !el.audio.paused) {
+        stopStream();
+      } else if (state.currentIndex >= 0) {
+        playStream(state.stations[state.currentIndex]);
+      } else if (state.stations.length > 0) {
+        selectStation(0, true);
+      }
+    });
+
+    el.prevBtn.addEventListener("click", () => {
+      if (!state.stations.length) return;
+      const prevIdx = (state.currentIndex - 1 + state.stations.length) % state.stations.length;
+      selectStation(prevIdx, true);
+    });
+
+    el.nextBtn.addEventListener("click", () => {
+      if (!state.stations.length) return;
+      const nextIdx = (state.currentIndex + 1) % state.stations.length;
+      selectStation(nextIdx, true);
+    });
+
+    el.favToggleBtn.addEventListener("click", () => {
+      const st = state.stations[state.currentIndex];
+      if (st) toggleFavorite(st.id);
+    });
+
+    // Sleep Timer
+    el.sleepSelect.addEventListener("change", () => {
+      clearTimeout(state.sleepTimerId);
+      clearInterval(state.sleepTickId);
+      const mins = parseInt(el.sleepSelect.value, 10);
+      if (!mins) {
+        el.sleepCountdown.textContent = "";
+        return;
+      }
+      state.sleepEndTime = Date.now() + mins * 60000;
+      state.sleepTimerId = setTimeout(() => {
+        stopStream();
+        el.sleepSelect.value = "0";
+        el.sleepCountdown.textContent = "SLEPT";
+      }, mins * 60000);
+
+      state.sleepTickId = setInterval(() => {
+        const rem = Math.max(0, state.sleepEndTime - Date.now());
+        const m = Math.floor(rem / 60000);
+        const s = Math.floor((rem % 60000) / 1000);
+        el.sleepCountdown.textContent = `(${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")})`;
+        if (rem <= 0) clearInterval(state.sleepTickId);
+      }, 1000);
+    });
+
+    // Search, Favorites Filter & Manual M3U Upload
+    el.searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      applyFilters();
+    });
+
+    el.favFilterBtn.addEventListener("click", () => {
+      state.onlyFavorites = !state.onlyFavorites;
+      el.favFilterBtn.classList.toggle("active", state.onlyFavorites);
+      applyFilters();
+    });
+
+    el.m3uFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const stations = parseM3U(ev.target.result);
+        if (stations.length > 0) {
+          el.sourceIndicator.textContent = `SOURCE: ${file.name}`;
+          showNotice("");
+          setStations(stations);
+        } else {
+          showNotice("No valid stream URLs found inside the selected M3U file.");
         }
+      };
+      reader.readAsText(file);
+    });
 
-        function handlePlaybackError(err) {
-            if (err.name === 'AbortError') return;
-            attemptReconnect('UNABLE TO LOCK BROADCAST SIGNAL');
-        }
+    // Lock-screen & Bluetooth Media Session Controls
+    function updateMediaSession(station) {
+      if (!("mediaSession" in navigator) || !station) return;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: station.name,
+        artist: station.group,
+        album: "Model 1958 Hi-Fi Receiver",
+        artwork: [{ src: station.logo || "icon.png", sizes: "512x512", type: "image/png" }]
+      });
+      navigator.mediaSession.setActionHandler("play", () => playStream(station));
+      navigator.mediaSession.setActionHandler("pause", stopStream);
+      navigator.mediaSession.setActionHandler("previoustrack", () => el.prevBtn.click());
+      navigator.mediaSession.setActionHandler("nexttrack", () => el.nextBtn.click());
+    }
 
-        function togglePlay() {
-            if (!state.currentStation) {
-                if (state.filteredStations.length > 0) {
-                    tuneToStation(state.filteredStations[0], 0);
-                }
-                return;
-            }
-
-            if (audio.paused) {
-                state.retryCount = 0;
-                setDialStatus('TUNING...', 'tuning');
-                audio.play().catch(handlePlaybackError);
-            } else {
-                audio.pause();
-            }
-        }
-
-        function playNext() {
-            const list = state.filteredStations.length > 0 ? state.filteredStations : state.stations;
-            if (list.length === 0) return;
-
-            state.tuningAngle += 28;
-            document.getElementById('tuning-knob-cap').style.transform = `rotate(${state.tuningAngle}deg)`;
-
-            if (!state.currentStation) {
-                tuneToStation(list[0], 0);
-                return;
-            }
-            const idx = list.findIndex(s => s.url === state.currentStation.url);
-            const nextIdx = (idx + 1) % list.length;
-            tuneToStation(list[nextIdx], nextIdx);
-        }
-
-        function playPrevious() {
-            const list = state.filteredStations.length > 0 ? state.filteredStations : state.stations;
-            if (list.length === 0) return;
-
-            state.tuningAngle -= 28;
-            document.getElementById('tuning-knob-cap').style.transform = `rotate(${state.tuningAngle}deg)`;
-
-            if (!state.currentStation) {
-                tuneToStation(list[0], 0);
-                return;
-            }
-            const idx = list.findIndex(s => s.url === state.currentStation.url);
-            const prevIdx = (idx - 1 + list.length) % list.length;
-            tuneToStation(list[prevIdx], prevIdx);
-        }
-
-        function initAudioEngine() {
-            audio.addEventListener('playing', () => {
-                state.isPlaying = true;
-                state.retryCount = 0;
-                setDialStatus('ON AIR • LIVE', 'live');
-                updatePlayButtonUI(true);
-                renderStationCards();
-            });
-
-            audio.addEventListener('pause', () => {
-                state.isPlaying = false;
-                setDialStatus('STANDBY', 'idle');
-                updatePlayButtonUI(false);
-                renderStationCards();
-            });
-
-            audio.addEventListener('waiting', () => {
-                setDialStatus('TUNING...', 'tuning');
-            });
-
-            audio.addEventListener('error', () => {
-                state.isPlaying = false;
-                updatePlayButtonUI(false);
-                attemptReconnect('STREAM OFFLINE OR UNREACHABLE');
-            });
-        }
-
-        function setDialStatus(label, mode) {
-            const badge = document.getElementById('dial-status-badge');
-            const eye = document.getElementById('magic-eye-tube');
-
-            badge.textContent = label;
-            eye.classList.remove('live', 'tuning');
-
-            if (mode === 'live') {
-                badge.className = 'font-nixie text-xs px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-400/60 text-emerald-300 tracking-wider shadow-[0_0_8px_rgba(52,211,153,0.4)]';
-                eye.classList.add('live');
-                hideDialError();
-            } else if (mode === 'tuning') {
-                badge.className = 'font-nixie text-xs px-2 py-0.5 rounded bg-amber-950/90 border border-amber-400/60 text-amber-300 tracking-wider animate-pulse';
-                eye.classList.add('tuning');
-            } else if (mode === 'error') {
-                badge.className = 'font-nixie text-xs px-2 py-0.5 rounded bg-rose-950/90 border border-rose-500/60 text-rose-300 tracking-wider';
-            } else {
-                badge.className = 'font-nixie text-xs px-2 py-0.5 rounded bg-black/60 border border-amber-500/40 text-amber-400 tracking-wider';
-            }
-        }
-
-        function updatePlayButtonUI(isPlaying) {
-            const btn = document.getElementById('main-play-btn');
-            if (isPlaying) {
-                btn.classList.add('pressed');
-                btn.innerHTML = `<i data-lucide="square" class="w-4 h-4 fill-current"></i> <span>STOP</span>`;
-            } else {
-                btn.classList.remove('pressed');
-                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i> <span>PLAY</span>`;
-            }
-            lucide.createIcons();
-        }
-
-        function showDialError(msg) {
-            const el = document.getElementById('dial-error-banner');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-        }
-
-        function hideDialError() {
-            document.getElementById('dial-error-banner').classList.add('hidden');
-        }
-
-        function updateChannelIndexReadout() {
-            const list = state.filteredStations;
-            const total = String(list.length).padStart(2, '0');
-            if (!state.currentStation) {
-                document.getElementById('channel-index-readout').textContent = `00 / ${total}`;
-                return;
-            }
-            const idx = list.findIndex(s => s.url === state.currentStation.url);
-            const currentNum = idx !== -1 ? String(idx + 1).padStart(2, '0') : '--';
-            document.getElementById('channel-index-readout').textContent = `${currentNum} / ${total}`;
-        }
-
-        /* =========================================================================
-           4. INTERACTIVE ROTARY KNOBS & CLICKABLE DIAL GLASS
-           ========================================================================= */
-        function setVolume(val) {
-            const clamped = Math.max(0, Math.min(1, val));
-            state.volume = clamped;
-            audio.volume = clamped;
-            audio.muted = false;
-            localStorage.setItem('vintage_radio_volume', String(clamped));
-
-            document.getElementById('volume-readout').textContent = `${Math.round(clamped * 100)}%`;
-            // Map 0..1 to -135deg..+135deg
-            const deg = -135 + clamped * 270;
-            document.getElementById('volume-knob-cap').style.transform = `rotate(${deg}deg)`;
-            updateMuteButtonUI();
-        }
-
-        function toggleMute() {
-            audio.muted = !audio.muted;
-            updateMuteButtonUI();
-        }
-
-        function updateMuteButtonUI() {
-            const btn = document.getElementById('mute-switch-btn');
-            const muted = audio.muted || audio.volume === 0;
-            btn.classList.toggle('pressed', muted);
-            btn.innerHTML = muted
-                ? `<i data-lucide="volume-x" class="w-3.5 h-3.5 text-rose-800"></i> <span>MUTED</span>`
-                : `<i data-lucide="volume-2" class="w-3.5 h-3.5"></i> <span>MUTE</span>`;
-            lucide.createIcons();
-        }
-
-        function initRotaryKnobs() {
-            // Volume Knob: Wheel & Vertical Drag
-            const volKnob = document.getElementById('volume-knob');
-            let draggingVol = false;
-            let startY = 0;
-            let startVol = state.volume;
-
-            volKnob.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                const step = e.deltaY < 0 ? 0.05 : -0.05;
-                setVolume(state.volume + step);
-            }, { passive: false });
-
-            volKnob.addEventListener('mousedown', (e) => {
-                draggingVol = true;
-                startY = e.clientY;
-                startVol = state.volume;
-            });
-
-            window.addEventListener('mousemove', (e) => {
-                if (!draggingVol) return;
-                const delta = (startY - e.clientY) / 140;
-                setVolume(startVol + delta);
-            });
-
-            window.addEventListener('mouseup', () => {
-                draggingVol = false;
-            });
-
-            // Tuning Knob: Wheel & Drag to Step Stations
-            const tuneKnob = document.getElementById('tuning-knob');
-            let draggingTune = false;
-            let tuneStartY = 0;
-
-            tuneKnob.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                if (e.deltaY < 0) playNext();
-                else playPrevious();
-            }, { passive: false });
-
-            tuneKnob.addEventListener('mousedown', (e) => {
-                draggingTune = true;
-                tuneStartY = e.clientY;
-            });
-
-            window.addEventListener('mousemove', (e) => {
-                if (!draggingTune) return;
-                const diff = tuneStartY - e.clientY;
-                if (Math.abs(diff) >= 24) {
-                    if (diff > 0) playNext();
-                    else playPrevious();
-                    tuneStartY = e.clientY;
-                }
-            });
-
-            window.addEventListener('mouseup', () => {
-                draggingTune = false;
-            });
-        }
-
-        function initInteractiveDial() {
-            const dial = document.getElementById('interactive-dial');
-            dial.addEventListener('click', (e) => {
-                if (e.target.closest('button') || e.target.closest('select')) return;
-                const list = state.filteredStations;
-                if (list.length === 0) return;
-
-                const rect = dial.getBoundingClientRect();
-                const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                const targetIndex = Math.min(list.length - 1, Math.floor(clickRatio * list.length));
-                tuneToStation(list[targetIndex], targetIndex);
-            });
-        }
-
-        /* =========================================================================
-           5. FAVORITES, SLEEP TIMER, SEARCH & LOCAL M3U FILE UPLOAD
-           ========================================================================= */
-        function toggleFavorite(url) {
-            const idx = state.favorites.indexOf(url);
-            if (idx === -1) state.favorites.push(url);
-            else state.favorites.splice(idx, 1);
-
-            localStorage.setItem('vintage_radio_favorites', JSON.stringify(state.favorites));
-            updateActiveFavButton();
-            filterAndRenderStations();
-        }
-
-        function toggleCurrentFavorite() {
-            if (!state.currentStation) return;
-            toggleFavorite(state.currentStation.url);
-        }
-
-        function updateActiveFavButton() {
-            const btn = document.getElementById('active-fav-btn');
-            const isFav = state.currentStation && state.favorites.includes(state.currentStation.url);
-            btn.classList.toggle('pressed', Boolean(isFav));
-            btn.innerHTML = `<i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-600 text-amber-800' : ''}"></i> <span>FAV</span>`;
-            lucide.createIcons();
-        }
-
-        function setSleepTimer(minsStr) {
-            const mins = parseInt(minsStr, 10) || 0;
-            clearInterval(state.sleepInterval);
-
-            const countdownEl = document.getElementById('sleep-countdown');
-            const selectEl = document.getElementById('sleep-timer-select');
-
-            if (mins === 0) {
-                state.sleepRemaining = 0;
-                countdownEl.classList.add('hidden');
-                return;
-            }
-
-            state.sleepRemaining = mins * 60;
-            countdownEl.classList.remove('hidden');
-            renderSleepCountdown();
-
-            state.sleepInterval = setInterval(() => {
-                state.sleepRemaining--;
-                if (state.sleepRemaining <= 0) {
-                    clearInterval(state.sleepInterval);
-                    state.sleepRemaining = 0;
-                    selectEl.value = '0';
-                    countdownEl.classList.add('hidden');
-                    audio.pause();
-                } else {
-                    renderSleepCountdown();
-                }
-            }, 1000);
-        }
-
-        function renderSleepCountdown() {
-            const m = Math.floor(state.sleepRemaining / 60);
-            const s = state.sleepRemaining % 60;
-            document.getElementById('sleep-countdown').textContent =
-                `[${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}]`;
-        }
-
-        function initEventListeners() {
-            const searchInput = document.getElementById('station-search-input');
-            const clearBtn = document.getElementById('clear-search-btn');
-
-            searchInput.addEventListener('input', (e) => {
-                state.searchQuery = e.target.value;
-                clearBtn.classList.toggle('hidden', !state.searchQuery);
-                filterAndRenderStations();
-            });
-
-            clearBtn.addEventListener('click', () => {
-                state.searchQuery = '';
-                searchInput.value = '';
-                clearBtn.classList.add('hidden');
-                filterAndRenderStations();
-            });
-
-            document.getElementById('m3u-file-input').addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const parsed = parseM3U(ev.target.result);
-                    if (parsed.length > 0) {
-                        document.getElementById('playlist-source-badge').textContent = `FILE: ${file.name}`;
-                        document.getElementById('cors-info-banner').classList.add('hidden');
-                        applyPlaylist(parsed);
-                    } else {
-                        showDialError('INVALID OR EMPTY .M3U PLAYLIST FILE');
-                    }
-                };
-                reader.readAsText(file);
-                e.target.value = '';
-            });
-
-            document.addEventListener('keydown', (e) => {
-                if (document.activeElement === searchInput) return;
-                if (e.code === 'Space') {
-                    e.preventDefault();
-                    togglePlay();
-                } else if (e.code === 'ArrowRight') {
-                    e.preventDefault();
-                    playNext();
-                } else if (e.code === 'ArrowLeft') {
-                    e.preventDefault();
-                    playPrevious();
-                }
-            });
-        }
-
-        function resetAllFilters() {
-            state.selectedCategory = 'ALL BANDS';
-            state.searchQuery = '';
-            document.getElementById('station-search-input').value = '';
-            document.getElementById('clear-search-btn').classList.add('hidden');
-            renderCategoryTabs();
-            filterAndRenderStations();
-        }
-
-        function getInitials(name) {
-            return name
-                .split(/[\s\-_]+/)
-                .filter(Boolean)
-                .slice(0, 2)
-                .map(w => w[0].toUpperCase())
-                .join('') || 'FM';
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        function escapeJsString(str) {
-            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        }
-    </script>
+    loadPlaylistFromRoot();
+  </script>
 </body>
 </html>
