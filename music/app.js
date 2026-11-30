@@ -1,7 +1,7 @@
 // Reliable primary and backup API endpoints
 const API_ENDPOINTS = [
   "https://long-wind-29b1.balaramdey.workers.dev/",
-  "https://saavn.dev"
+  "https://saavn.dev" 
 ];
 
 // DOM References
