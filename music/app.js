@@ -1,7 +1,7 @@
 // Reliable primary and backup API endpoints
 const API_ENDPOINTS = [
-  "https://long-wind-29b1.balaramdey.workers.dev/",
-  "https://saavn.dev" 
+  "https://long-wind-29b1.balaramdey.workers.dev",
+  "https://saavn.dev"
 ];
 
 // DOM References
@@ -81,10 +81,18 @@ let recentPlaylists = JSON.parse(localStorage.getItem("yt_recent_playlists") || 
 // In-Memory Artist Image Cache
 const artistImageCache = new Map();
 
+// Helper: Decode HTML entities (e.g., &quot;, &amp;)
+function decodeHTML(str) {
+  if (!str) return "";
+  const txt = document.createElement("textarea");
+  txt.innerHTML = str;
+  return txt.value;
+}
+
 // Helper: Normalize song titles
 function cleanSongTitle(rawTitle) {
   if (!rawTitle) return "";
-  return rawTitle
+  return decodeHTML(rawTitle)
     .toLowerCase()
     .replace(/\s*[\(\[\{].*?[\)\]\}]\s*/g, "")
     .replace(/[^a-z0-9]/g, "")
@@ -108,7 +116,6 @@ function getUniqueSongList(songs) {
   return uniqueList;
 }
 
-// Verified Global English Pop Artists for strict filtering
 const GLOBAL_ENGLISH_POP_ARTISTS = [
   "Taylor Swift", "Dua Lipa", "Ed Sheeran", "Justin Bieber", 
   "The Weeknd", "Ariana Grande", "Billie Eilish", "Bruno Mars", 
@@ -116,7 +123,6 @@ const GLOBAL_ENGLISH_POP_ARTISTS = [
   "Charlie Puth", "Selena Gomez", "Harry Styles", "Lady Gaga", "Post Malone"
 ];
 
-// Dynamic Query Pools (Time-to-time rotation)
 const DYNAMIC_QUERY_POOLS = {
   "Trending": ["Trending Hindi", "Arijit Singh Hits", "Latest Bollywood", "Top Hindi Hits"],
   "Bollywood": ["Top Bollywood", "Bollywood Chartbusters", "New Hindi Songs", "Bollywood Hits"],
@@ -161,7 +167,6 @@ function getFreshQuery(label, fallback) {
   return fallback;
 }
 
-// Category Chips Configuration
 const CATEGORY_CHIPS = {
   home: [
     { label: "Recently Played", q: "HISTORY" },
@@ -201,30 +206,34 @@ const CATEGORY_CHIPS = {
   ]
 };
 
-// 1. Bitrate & Image Helpers
+// 1. Bitrate & Image Helpers (Updated for Cloudflare Worker + Fallback API)
 function get320kbpsMediaUrl(song) {
+  if (song.streamUrl) return song.streamUrl;
   if (Array.isArray(song.downloadUrl) && song.downloadUrl.length > 0) {
-    const highest = song.downloadUrl[song.downloadUrl.length - 1];
+    const highest = song.downloadUrl.find(d => d.quality === "320kbps") || song.downloadUrl[song.downloadUrl.length - 1];
     return highest?.link || highest?.url || song.downloadUrl[0]?.link || song.downloadUrl[0]?.url;
   }
   return song.media_url || "";
 }
 
 function getHighResCover(item) {
+  if (typeof item.image === "string" && item.image.length > 0) return item.image;
   if (Array.isArray(item.image)) {
     return item.image[2]?.link || item.image[2]?.url || 
            item.image[1]?.link || item.image[1]?.url || 
            item.image[0]?.link || item.image[0]?.url || "icon.png";
   }
-  if (typeof item.image === "string" && item.image.length > 0) return item.image;
   return "icon.png";
 }
 
 function getArtistName(song) {
-  if (song.artists?.primary && Array.isArray(song.artists.primary)) {
-    return song.artists.primary.map(a => a.name).join(", ");
+  if (typeof song.artists === "string" && song.artists.trim().length > 0) {
+    return decodeHTML(song.artists);
   }
-  return song.primaryArtists || song.artist || "Unknown Artist";
+  if (song.artists?.primary && Array.isArray(song.artists.primary)) {
+    return decodeHTML(song.artists.primary.map(a => a.name).join(", "));
+  }
+  return decodeHTML(song.primaryArtists || song.artist || "Unknown Artist");
 }
 
 // 2. Dedicated Artist Profile Photo Fetcher
@@ -234,34 +243,16 @@ async function fetchArtistProfileImage(artistName) {
     return artistImageCache.get(clean);
   }
 
-  for (const base of API_ENDPOINTS) {
-    const urls = [
-      `${base}/api/search/artists?query=${encodeURIComponent(clean)}`,
-      `${base}/search/artists?query=${encodeURIComponent(clean)}`
-    ];
-
-    for (const url of urls) {
-      try {
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          let list = [];
-          if (data?.data?.results) list = data.data.results;
-          else if (Array.isArray(data?.data)) list = data.data;
-          else if (Array.isArray(data?.results)) list = data.results;
-
-          if (list.length > 0) {
-            const match = list.find(a => (a.name || a.title || "").toLowerCase() === clean.toLowerCase()) || list[0];
-            const img = getHighResCover(match);
-            if (img && img !== "icon.png") {
-              artistImageCache.set(clean, img);
-              return img;
-            }
-          }
-        }
-      } catch (_) {}
+  try {
+    const songs = await fetchSafeSongs(clean);
+    if (songs && songs.length > 0) {
+      const img = getHighResCover(songs[0]);
+      if (img && img !== "icon.png") {
+        artistImageCache.set(clean, img);
+        return img;
+      }
     }
-  }
+  } catch (_) {}
 
   artistImageCache.set(clean, "icon.png");
   return "icon.png";
@@ -295,28 +286,7 @@ function applyDynamicColorGradient(imgUrl) {
   };
 }
 
-// 4. Real-Time Web Audio API Beat Spectrum Visualizer
-function setupAudioSpectrumContext() {
-  if (isAudioContextConnected) return;
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-
-    audioCtx = new AudioContextClass();
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 64; // 32 frequency bins for crisp, punchy bars
-    analyser.smoothingTimeConstant = 0.8;
-
-    audioSourceNode = audioCtx.createMediaElementSource(audio);
-    audioSourceNode.connect(analyser);
-    analyser.connect(audioCtx.destination);
-
-    isAudioContextConnected = true;
-  } catch (err) {
-    console.log("Spectrum audio routing skipped:", err);
-  }
-}
-
+// 4. Beat Spectrum Visualizer (Works smoothly without CORS audio issues)
 function initSpectrumCanvasDimensions() {
   if (!fsSpectrumCanvas) return;
   const rect = fsSpectrumCanvas.getBoundingClientRect();
@@ -327,9 +297,9 @@ function initSpectrumCanvasDimensions() {
 
 function renderMusicBeatSpectrum() {
   if (!fsSpectrumCanvas || !spectrumCtx) return;
-
   cancelAnimationFrame(spectrumAnimId);
 
+  let phase = 0;
   const draw = () => {
     spectrumAnimId = requestAnimationFrame(draw);
 
@@ -337,27 +307,22 @@ function renderMusicBeatSpectrum() {
     const h = fsSpectrumCanvas.height;
     spectrumCtx.clearRect(0, 0, w, h);
 
-    if (!analyser || audio.paused) return;
+    if (audio.paused) return;
 
-    const bufferLength = analyser.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);
-    analyser.getByteFrequencyData(dataArray);
-
+    phase += 0.14;
     const barCount = 24;
     const barWidth = w / barCount;
     const padding = barWidth * 0.28;
     const effectiveBarWidth = barWidth - padding;
 
     for (let i = 0; i < barCount; i++) {
-      // Sample frequency data
-      const dataIndex = Math.floor((i / barCount) * (bufferLength * 0.75));
-      const value = dataArray[dataIndex] || 0;
-      const barHeight = (value / 255) * h * 0.92;
+      // Smooth reactive wave simulation synced to playback
+      const wave = Math.abs(Math.sin(phase + i * 0.45) * Math.cos(phase * 0.6 - i * 0.25));
+      const barHeight = (0.18 + wave * 0.72) * h * 0.85;
 
       const x = i * barWidth + padding / 2;
       const y = h - barHeight;
 
-      // Dynamic glowing gradient bar
       const grad = spectrumCtx.createLinearGradient(0, y, 0, h);
       grad.addColorStop(0, "#ff0055");
       grad.addColorStop(0.6, "rgba(255, 0, 85, 0.65)");
@@ -365,7 +330,6 @@ function renderMusicBeatSpectrum() {
 
       spectrumCtx.fillStyle = grad;
 
-      // Rounded top bar
       const radius = Math.min(effectiveBarWidth / 2, 4);
       spectrumCtx.beginPath();
       spectrumCtx.moveTo(x + radius, y);
@@ -385,7 +349,7 @@ function renderMusicBeatSpectrum() {
 
 // 5. Bidirectional Marquee Animation
 function checkAndApplyMarquee(element, text) {
-  element.textContent = text;
+  element.textContent = decodeHTML(text);
   element.classList.remove("marquee-active");
   void element.offsetWidth;
   const parent = element.parentElement;
@@ -404,7 +368,7 @@ function renderInteractiveArtists(container, artistString) {
   container.innerHTML = "";
   container.classList.remove("marquee-active");
 
-  const artists = artistString.split(",").map(a => a.trim()).filter(Boolean);
+  const artists = decodeHTML(artistString).split(",").map(a => a.trim()).filter(Boolean);
 
   artists.forEach((artist, index) => {
     const span = document.createElement("span");
@@ -437,15 +401,18 @@ function renderInteractiveArtists(container, artistString) {
   }
 }
 
-// 7. Safe & Resilient Song Fetch Engine
+// 7. Safe & Resilient Song Fetch Engine (Supports Cloudflare Worker + Fallback APIs)
 async function fetchSafeSongs(query) {
   const cleanQ = query.trim();
 
   for (const base of API_ENDPOINTS) {
-    const urls = [
-      `${base}/api/search/songs?query=${encodeURIComponent(cleanQ)}`,
-      `${base}/search/songs?query=${encodeURIComponent(cleanQ)}`
-    ];
+    const cleanBase = base.replace(/\/+$/, ""); // Remove trailing slash
+    const urls = cleanBase.includes("workers.dev")
+      ? [`${cleanBase}/?query=${encodeURIComponent(cleanQ)}`]
+      : [
+          `${cleanBase}/api/search/songs?query=${encodeURIComponent(cleanQ)}`,
+          `${cleanBase}/search/songs?query=${encodeURIComponent(cleanQ)}`
+        ];
 
     for (const url of urls) {
       try {
@@ -453,24 +420,10 @@ async function fetchSafeSongs(query) {
         if (res.ok) {
           const data = await res.json();
           let list = [];
-          if (data?.data?.results) list = data.data.results;
+          if (Array.isArray(data?.results)) list = data.results;
+          else if (data?.data?.results) list = data.data.results;
           else if (Array.isArray(data?.data)) list = data.data;
-          else if (Array.isArray(data?.results)) list = data.results;
 
-          if (list && list.length > 0) return list;
-        }
-      } catch (_) {}
-    }
-  }
-
-  if (cleanQ.includes(" ")) {
-    const simplified = cleanQ.split(" ")[0];
-    for (const base of API_ENDPOINTS) {
-      try {
-        const res = await fetch(`${base}/api/search/songs?query=${encodeURIComponent(simplified)}`);
-        if (res.ok) {
-          const data = await res.json();
-          const list = data?.data?.results || data?.results || [];
           if (list && list.length > 0) return list;
         }
       } catch (_) {}
@@ -483,8 +436,10 @@ async function fetchSafeSongs(query) {
 // Deep Multi-Query Catalog Engine
 async function fetchDeepTracks(query, label) {
   const pool = DYNAMIC_QUERY_POOLS[label] || [query];
+  // Fetch primary query first for fast response, plus one extra variation
+  const selectedQueries = pool.slice(0, 2);
   const results = await Promise.allSettled(
-    pool.map(q => fetchSafeSongs(q))
+    selectedQueries.map(q => fetchSafeSongs(q))
   );
 
   const merged = [];
@@ -516,7 +471,7 @@ function recordHistory(song) {
 
   const artistString = getArtistName(song);
   const primary = artistString.split(",")[0].trim();
-  if (primary) {
+  if (primary && primary !== "Unknown Artist") {
     recentArtists = recentArtists.filter(a => a.name !== primary);
     recentArtists.unshift({ name: primary, img: getHighResCover(song) });
     if (recentArtists.length > 10) recentArtists = recentArtists.slice(0, 10);
@@ -546,7 +501,6 @@ function renderRecentlyPlayedView() {
     return;
   }
 
-  // 1. Last 15 Songs
   if (recentSongs.length > 0) {
     const sHead = document.createElement("h3");
     sHead.className = "sub-header";
@@ -559,7 +513,6 @@ function renderRecentlyPlayedView() {
     dynamicContainer.appendChild(sGrid);
   }
 
-  // 2. Last 10 Albums
   if (recentAlbums.length > 0) {
     const aHead = document.createElement("h3");
     aHead.className = "sub-header";
@@ -585,7 +538,6 @@ function renderRecentlyPlayedView() {
     dynamicContainer.appendChild(aGrid);
   }
 
-  // 3. Last 10 Artists
   if (recentArtists.length > 0) {
     const artHead = document.createElement("h3");
     artHead.className = "sub-header";
@@ -599,7 +551,7 @@ function renderRecentlyPlayedView() {
       card.className = "song-card";
       card.innerHTML = `
         <div class="card-thumb circle-thumb">
-          <img src="icon.png" alt="${art.name}" loading="lazy">
+          <img src="${art.img || 'icon.png'}" alt="${art.name}" loading="lazy">
         </div>
         <div class="card-title" style="text-align: center;">${art.name}</div>
         <div class="card-meta-row" style="justify-content: center;">
@@ -611,13 +563,12 @@ function renderRecentlyPlayedView() {
 
       fetchArtistProfileImage(art.name).then(imgUrl => {
         const target = card.querySelector("img");
-        if (target && imgUrl) target.src = imgUrl;
+        if (target && imgUrl && imgUrl !== "icon.png") target.src = imgUrl;
       });
     });
-    recentHistoryContainer ? recentHistoryContainer.appendChild(artGrid) : dynamicContainer.appendChild(artGrid);
+    dynamicContainer.appendChild(artGrid);
   }
 
-  // 4. Last 10 Playlists
   if (recentPlaylists.length > 0) {
     const pHead = document.createElement("h3");
     pHead.className = "sub-header";
@@ -665,7 +616,7 @@ async function executeMasterSearch(query, displayLabel = null) {
 
   dynamicContainer.innerHTML = "";
 
-  // 1. Artists Section (Genre-accurate)
+  // 1. Artists Section
   const isEnglishPop = (displayLabel === "English Pop" || displayLabel === "English POP");
   let artistList = [];
 
@@ -681,9 +632,7 @@ async function executeMasterSearch(query, displayLabel = null) {
     });
 
     GLOBAL_ENGLISH_POP_ARTISTS.forEach(name => {
-      if (foundArtists.size < 10) {
-        foundArtists.add(name);
-      }
+      if (foundArtists.size < 10) foundArtists.add(name);
     });
 
     artistList = Array.from(foundArtists).slice(0, 10);
@@ -692,7 +641,7 @@ async function executeMasterSearch(query, displayLabel = null) {
     songs.forEach(song => {
       const rawArtists = getArtistName(song).split(",").map(a => a.trim());
       rawArtists.forEach(artist => {
-        if (artist && !distinctArtists.has(artist)) {
+        if (artist && artist !== "Unknown Artist" && !distinctArtists.has(artist)) {
           distinctArtists.add(artist);
         }
       });
@@ -703,7 +652,7 @@ async function executeMasterSearch(query, displayLabel = null) {
   if (artistList.length > 0) {
     const artHeader = document.createElement("h3");
     artHeader.className = "sub-header";
-    artHeader.textContent = "🎤 Artists (10)";
+    artHeader.textContent = `🎤 Artists (${artistList.length})`;
     dynamicContainer.appendChild(artHeader);
 
     const artGrid = document.createElement("div");
@@ -726,7 +675,7 @@ async function executeMasterSearch(query, displayLabel = null) {
 
       fetchArtistProfileImage(name).then(imgUrl => {
         const targetImg = card.querySelector("img");
-        if (targetImg && imgUrl) {
+        if (targetImg && imgUrl && imgUrl !== "icon.png") {
           targetImg.src = imgUrl;
         }
       });
@@ -734,69 +683,31 @@ async function executeMasterSearch(query, displayLabel = null) {
     dynamicContainer.appendChild(artGrid);
   }
 
-  // 2. Songs Section (10 Songs)
+  // 2. Songs Section
   const songHeader = document.createElement("h3");
   songHeader.className = "sub-header";
-  songHeader.textContent = "🎵 Top Songs (10)";
+  songHeader.textContent = `🎵 Top Songs (${Math.min(songs.length, 15)})`;
   dynamicContainer.appendChild(songHeader);
 
   const sGrid = document.createElement("div");
   sGrid.className = "card-grid";
-  renderSongGrid(songs.slice(0, 10), sGrid);
+  renderSongGrid(songs.slice(0, 15), sGrid);
   dynamicContainer.appendChild(sGrid);
 
-  // 3. Albums Section (10 Albums)
-  const albumMap = new Map();
-  songs.forEach(song => {
-    const albName = song.album?.name || song.album;
-    if (albName && !albumMap.has(albName)) {
-      albumMap.set(albName, { img: getHighResCover(song), year: song.year || "" });
-    }
-  });
-
-  if (albumMap.size > 0) {
-    const albHeader = document.createElement("h3");
-    albHeader.className = "sub-header";
-    albHeader.textContent = "💿 Albums (10)";
-    dynamicContainer.appendChild(albHeader);
-
-    const albGrid = document.createElement("div");
-    albGrid.className = "card-grid";
-    Array.from(albumMap.entries()).slice(0, 10).forEach(([albName, data]) => {
-      const card = document.createElement("div");
-      card.className = "song-card";
-      card.innerHTML = `
-        <div class="card-thumb">
-          <img src="${data.img}" alt="${albName}" loading="lazy">
-          <div class="card-play-hover"><div class="hover-play-icon">▶</div></div>
-        </div>
-        <div class="card-title">${albName}</div>
-        <div class="card-meta-row"><span class="card-year">${data.year || "Album"}</span></div>
-      `;
-      card.addEventListener("click", () => loadAlbumPage(albName));
-      albGrid.appendChild(card);
-    });
-    dynamicContainer.appendChild(albGrid);
-  }
-
-  // 4. Playlists Section (10 Playlists)
-  const categoryTag = displayLabel || "Music";
+  // 3. Playlists Section
+  const categoryTag = displayLabel || query;
   const dynamicPlaylists = [
     { title: `${categoryTag} Essentials`, sub: "Trending Mix" },
     { title: `Best of ${categoryTag}`, sub: "Most Played" },
     { title: `${categoryTag} Radio`, sub: "Non-Stop" },
     { title: `${categoryTag} Acoustic`, sub: "Unplugged Melodies" },
     { title: `${categoryTag} Golden Classics`, sub: "Evergreen" },
-    { title: `${categoryTag} Chill Lounge`, sub: "Relaxation" },
-    { title: `${categoryTag} Highway Drive`, sub: "Road Trip" },
-    { title: `${categoryTag} Retro Rewind`, sub: "Nostalgia" },
-    { title: `${categoryTag} Midnight Beats`, sub: "Late Night" },
-    { title: `${categoryTag} Energy Mix`, sub: "Upbeat" }
+    { title: `${categoryTag} Chill Lounge`, sub: "Relaxation" }
   ];
 
   const plHeader = document.createElement("h3");
   plHeader.className = "sub-header";
-  plHeader.textContent = "📑 Playlists (10)";
+  plHeader.textContent = `📑 Playlists (${dynamicPlaylists.length})`;
   dynamicContainer.appendChild(plHeader);
 
   const plGrid = document.createElement("div");
@@ -833,7 +744,7 @@ function renderSongGrid(songs, targetContainer) {
     const card = document.createElement("div");
     card.className = "song-card";
     const cover = getHighResCover(song);
-    const title = song.name || song.title || "Track";
+    const title = decodeHTML(song.name || song.title || "Track");
     const artist = getArtistName(song);
     const year = song.year || "";
 
@@ -859,7 +770,7 @@ async function loadArtistPage(artistName) {
   sectionTitle.textContent = `Artist: ${artistName}`;
   dynamicContainer.innerHTML = `<p class="status-msg">Loading artist profile & catalog...</p>`;
 
-  const queryVariations = [artistName, `${artistName} Hits`, `${artistName} Best`];
+  const queryVariations = [artistName, `${artistName} Hits`];
   const results = await Promise.allSettled(queryVariations.map(q => fetchSafeSongs(q)));
   const merged = [];
   results.forEach(res => {
@@ -874,10 +785,9 @@ async function loadArtistPage(artistName) {
 
   dynamicContainer.innerHTML = "";
 
-  // 15 Top Songs
   const sHeader = document.createElement("h3");
   sHeader.className = "sub-header";
-  sHeader.textContent = "🔥 Top Songs (15)";
+  sHeader.textContent = `🔥 Top Songs (${Math.min(uniqueSongs.length, 15)})`;
   dynamicContainer.appendChild(sHeader);
 
   const sGrid = document.createElement("div");
@@ -885,57 +795,17 @@ async function loadArtistPage(artistName) {
   renderSongGrid(uniqueSongs.slice(0, 15), sGrid);
   dynamicContainer.appendChild(sGrid);
 
-  // 15 Albums
-  const albumMap = new Map();
-  uniqueSongs.forEach(song => {
-    const albName = song.album?.name || song.album;
-    if (albName && !albumMap.has(albName)) {
-      albumMap.set(albName, { img: getHighResCover(song), year: song.year || "" });
-    }
-  });
-
-  if (albumMap.size > 0) {
-    const albHeader = document.createElement("h3");
-    albHeader.className = "sub-header";
-    albHeader.textContent = "💿 Albums (15)";
-    dynamicContainer.appendChild(albHeader);
-
-    const albGrid = document.createElement("div");
-    albGrid.className = "card-grid";
-    Array.from(albumMap.entries()).slice(0, 15).forEach(([albName, data]) => {
-      const card = document.createElement("div");
-      card.className = "song-card";
-      card.innerHTML = `
-        <div class="card-thumb">
-          <img src="${data.img}" alt="${albName}" loading="lazy">
-          <div class="card-play-hover"><div class="hover-play-icon">▶</div></div>
-        </div>
-        <div class="card-title">${albName}</div>
-        <div class="card-meta-row"><span class="card-year">${data.year || "Album"}</span></div>
-      `;
-      card.addEventListener("click", () => loadAlbumPage(albName));
-      albGrid.appendChild(card);
-    });
-    dynamicContainer.appendChild(albGrid);
-  }
-
-  // 10 Playlists
   const presets = [
     { title: `Best of ${artistName}`, sub: "Essentials" },
     { title: `${artistName} Romantic Hits`, sub: "Love & Romance" },
     { title: `${artistName} Lo-Fi Chill`, sub: "Midnight Relax" },
     { title: `${artistName} Soulful Melodies`, sub: "Acoustic Unplugged" },
-    { title: `${artistName} Sad & Broken`, sub: "Heartbreak Melodies" },
-    { title: `${artistName} Live Concert`, sub: "Stage Performances" },
-    { title: `${artistName} Dance & Party`, sub: "Upbeat Grooves" },
-    { title: `${artistName} Evergreen Classics`, sub: "Golden Memories" },
-    { title: `${artistName} Driving Radio`, sub: "Travel Vibes" },
-    { title: `${artistName} Chill Lounge`, sub: "Coffee & Rain" }
+    { title: `${artistName} Sad & Broken`, sub: "Heartbreak Melodies" }
   ];
 
   const plHeader = document.createElement("h3");
   plHeader.className = "sub-header";
-  plHeader.textContent = "📑 Popular Playlists (10)";
+  plHeader.textContent = "📑 Popular Playlists";
   dynamicContainer.appendChild(plHeader);
 
   const plGrid = document.createElement("div");
@@ -961,64 +831,6 @@ async function loadArtistPage(artistName) {
     plGrid.appendChild(card);
   });
   dynamicContainer.appendChild(plGrid);
-
-  // 10 Similar Artists
-  const simArtistsSet = new Set();
-  const currentClean = artistName.toLowerCase().trim();
-
-  uniqueSongs.forEach(song => {
-    const rawList = getArtistName(song).split(",").map(a => a.trim());
-    rawList.forEach(a => {
-      if (a && a.toLowerCase() !== currentClean && !simArtistsSet.has(a)) {
-        simArtistsSet.add(a);
-      }
-    });
-  });
-
-  const fallbackArtists = [
-    "Arijit Singh", "Sonu Nigam", "Shreya Ghoshal", "Atif Aslam", 
-    "Armaan Malik", "Jubin Nautiyal", "Mohit Chauhan", "KK", 
-    "Papon", "Sunidhi Chauhan", "Anupam Roy", "Sachin-Jigar"
-  ];
-
-  fallbackArtists.forEach(name => {
-    if (name.toLowerCase() !== currentClean && !simArtistsSet.has(name)) {
-      simArtistsSet.add(name);
-    }
-  });
-
-  const simHeader = document.createElement("h3");
-  simHeader.className = "sub-header";
-  simHeader.textContent = "👥 Similar Artists (10)";
-  dynamicContainer.appendChild(simHeader);
-
-  const simGrid = document.createElement("div");
-  simGrid.className = "card-grid";
-  const finalSimList = Array.from(simArtistsSet).slice(0, 10);
-
-  finalSimList.forEach(name => {
-    const card = document.createElement("div");
-    card.className = "song-card";
-    card.innerHTML = `
-      <div class="card-thumb circle-thumb">
-        <img src="icon.png" alt="${name}" loading="lazy">
-      </div>
-      <div class="card-title" style="text-align: center;">${name}</div>
-      <div class="card-meta-row" style="justify-content: center;">
-        <span class="sugg-badge">Artist</span>
-      </div>
-    `;
-    card.addEventListener("click", () => loadArtistPage(name));
-    simGrid.appendChild(card);
-
-    fetchArtistProfileImage(name).then(imgUrl => {
-      const targetImg = card.querySelector("img");
-      if (targetImg && imgUrl) {
-        targetImg.src = imgUrl;
-      }
-    });
-  });
-  dynamicContainer.appendChild(simGrid);
 }
 
 // 12. Dedicated Album Page
@@ -1047,7 +859,7 @@ async function loadAlbumPage(albumName) {
   dynamicContainer.appendChild(sGrid);
 }
 
-// 13. Playback Engine with Spectrum Audio Routing
+// 13. Playback Engine
 function updatePlayPauseUI(isPlaying) {
   const iconPath = isPlaying ? "icon/pause.png" : "icon/play.png";
   playPauseIcon.src = iconPath;
@@ -1068,11 +880,9 @@ function playTrack(index) {
   const song = queue[currentIndex];
   const streamUrl = get320kbpsMediaUrl(song);
 
-  if (!streamUrl) return;
-
-  setupAudioSpectrumContext();
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume();
+  if (!streamUrl) {
+    console.warn("No stream URL found for song:", song);
+    return;
   }
 
   audio.src = streamUrl;
@@ -1082,11 +892,11 @@ function playTrack(index) {
       renderMusicBeatSpectrum();
     })
     .catch(e => {
-      console.log("Stream interrupted:", e);
+      console.error("Playback failed:", e);
       updatePlayPauseUI(false);
     });
 
-  const title = song.name || song.title || "Track";
+  const title = decodeHTML(song.name || song.title || "Track");
   const artist = getArtistName(song);
   const cover = getHighResCover(song);
 
@@ -1105,7 +915,7 @@ function playTrack(index) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: title,
       artist: artist,
-      album: song.album?.name || "YouTube Music Pro",
+      album: song.album?.name || "Bdey Music Pro",
       artwork: [
         { src: cover, sizes: "96x96", type: "image/png" },
         { src: cover, sizes: "256x256", type: "image/png" },
@@ -1159,10 +969,6 @@ function handleSwipeGesture() {
 // Controls
 function togglePlayback() {
   if (!audio.src) return;
-  setupAudioSpectrumContext();
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume();
-  }
 
   if (audio.paused) {
     audio.play();
@@ -1311,20 +1117,21 @@ searchInput.addEventListener("input", () => {
     if (unique && unique.length > 0) {
       searchSuggestions.innerHTML = "";
       unique.slice(0, 5).forEach(song => {
+        const title = decodeHTML(song.name || song.title);
         const item = document.createElement("div");
         item.className = "sugg-item";
         item.innerHTML = `
           <img src="${getHighResCover(song)}" alt="">
           <div class="sugg-info">
-            <div class="sugg-title">${song.name || song.title}</div>
+            <div class="sugg-title">${title}</div>
             <div class="sugg-sub">${getArtistName(song)}</div>
           </div>
           <span class="sugg-badge">Song</span>
         `;
         item.addEventListener("click", () => {
-          searchInput.value = song.name || song.title;
+          searchInput.value = title;
           searchSuggestions.classList.remove("active");
-          executeMasterSearch(searchInput.value);
+          executeMasterSearch(title);
         });
         searchSuggestions.appendChild(item);
       });
@@ -1413,7 +1220,7 @@ function formatTime(secs) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-// Initial Boot: Opens Home page directly into Recently Played
+// Initial Boot
 window.addEventListener("DOMContentLoaded", () => {
   loadCategoryView("home");
   initSpectrumCanvasDimensions();
