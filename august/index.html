@@ -96,7 +96,7 @@
             50% { opacity: 0.2; }
         }
 
-        /* নিচের সম্পূর্ণ ফুটার বার (বামে ফিক্সড Date-Time এবং ডান পাশে চলমান লেখা) */
+        /* নিচের সম্পূর্ণ ফুটার বার (বামে ফিক্সড Date-Time এবং ডান পাশ দিয়ে চলমান লেখা) */
         .bottom-broadcast-bar {
             position: absolute;
             bottom: 0;
@@ -138,7 +138,7 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* Date-Time বক্সের ঠিক ডান পাশ দিয়ে চলমান নিউজ টিকার */
+        /* Date-Time বক্সের ঠিক ডান পাশ দিয়ে Right to Left চলমান নিউজ টিকার */
         .news-ticker-area {
             flex: 1;
             background: linear-gradient(90deg, #8b0000 0%, #cc0000 50%, #8b0000 100%);
@@ -154,15 +154,16 @@
             font-size: 14px;
             font-weight: bold;
             letter-spacing: 0.5px;
-            /* বাম থেকে ডানে (Left to Right) স্লো অ্যানিমেশন (৪৫ সেকেন্ড) */
-            animation: scrollLeftToRight 45s linear infinite;
+            padding-left: 100%;
+            /* ডান থেকে বামে (Right to Left) স্লো অ্যানিমেশন (৪৫ সেকেন্ড) */
+            animation: scrollRightToLeft 45s linear infinite;
         }
-        @keyframes scrollLeftToRight {
+        @keyframes scrollRightToLeft {
             0% {
-                transform: translateX(-100%);
+                transform: translateX(0%);
             }
             100% {
-                transform: translateX(1000px);
+                transform: translateX(-100%);
             }
         }
 
@@ -269,11 +270,11 @@
             <div id="player"></div>
         </div>
 
-        <!-- নিচের ফুটার বার: বামে ফিক্সড Date & Time এবং ঠিক তার পাশ দিয়ে Left to Right লেখা -->
+        <!-- নিচের ফুটার বার: বামে ফিক্সড Date & Time এবং ঠিক তার পাশ দিয়ে Right to Left লেখা -->
         <div class="bottom-broadcast-bar">
             <div class="datetime-box">
                 <div class="live-date" id="liveDate">01 Dec 2026</div>
-                <div class="live-time" id="liveTime">10:15:00 PM</div>
+                <div class="live-time" id="liveTime">10:20:00 PM</div>
             </div>
 
             <div class="news-ticker-area">
