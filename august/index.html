@@ -96,54 +96,31 @@
             50% { opacity: 0.2; }
         }
 
-        /* নিচের নিউজ টিকার বার (Left to Right স্ক্রলিং) */
-        .news-ticker-bar {
+        /* নিচের সম্পূর্ণ ফুটার বার (বামে ফিক্সড Date-Time এবং ডান পাশে চলমান লেখা) */
+        .bottom-broadcast-bar {
             position: absolute;
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 36px;
-            background: linear-gradient(90deg, #8b0000 0%, #cc0000 50%, #8b0000 100%);
-            color: #ffffff;
+            height: 42px;
             display: flex;
-            align-items: center;
+            align-items: stretch;
             z-index: 15;
             border-top: 2px solid #ffcc00;
-            overflow: hidden;
             pointer-events: none;
-        }
-        .ticker-track {
-            display: inline-block;
-            white-space: nowrap;
-            font-size: 14px;
-            font-weight: bold;
-            letter-spacing: 0.5px;
-            padding-right: 100%;
-            /* বাম থেকে ডানে (Left to Right) অ্যানিমেশন */
-            animation: scrollLeftToRight 22s linear infinite;
-        }
-        @keyframes scrollLeftToRight {
-            0% {
-                transform: translateX(-100%);
-            }
-            100% {
-                transform: translateX(100vw);
-            }
         }
 
         /* নিচের বাম কোণায় ফিক্সড Date এবং Time বক্স */
         .datetime-box {
-            position: absolute;
-            bottom: 36px; /* ঠিক নিউজ টিকার বারের ওপরে বসবে */
-            left: 0;
-            z-index: 20;
-            background: rgba(11, 12, 16, 0.88);
-            border-top: 2px solid #ffcc00;
+            flex-shrink: 0;
+            background: #0b0c10;
             border-right: 2px solid #ffcc00;
-            padding: 5px 12px;
-            text-align: left;
-            pointer-events: none;
-            box-shadow: 2px -2px 8px rgba(0, 0, 0, 0.6);
+            padding: 0 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
         }
         .live-date {
             font-size: 11px;
@@ -153,12 +130,40 @@
             line-height: 1.2;
         }
         .live-time {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
             color: #ffffff;
-            letter-spacing: 1px;
-            line-height: 1.3;
+            letter-spacing: 0.8px;
+            line-height: 1.2;
             font-variant-numeric: tabular-nums;
+        }
+
+        /* Date-Time বক্সের ঠিক ডান পাশ দিয়ে চলমান নিউজ টিকার */
+        .news-ticker-area {
+            flex: 1;
+            background: linear-gradient(90deg, #8b0000 0%, #cc0000 50%, #8b0000 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .ticker-track {
+            display: inline-block;
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            /* বাম থেকে ডানে (Left to Right) স্লো অ্যানিমেশন (৪৫ সেকেন্ড) */
+            animation: scrollLeftToRight 45s linear infinite;
+        }
+        @keyframes scrollLeftToRight {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(1000px);
+            }
         }
 
         /* ভিডিওর বাইরের কন্ট্রোল বার */
@@ -223,21 +228,20 @@
                 font-size: 10px;
                 padding: 3px 8px;
             }
-            .news-ticker-bar {
-                height: 28px;
-            }
-            .ticker-track {
-                font-size: 12px;
+            .bottom-broadcast-bar {
+                height: 34px;
             }
             .datetime-box {
-                bottom: 28px;
-                padding: 3px 8px;
+                padding: 0 8px;
             }
             .live-date {
                 font-size: 9px;
             }
             .live-time {
-                font-size: 11px;
+                font-size: 10px;
+            }
+            .ticker-track {
+                font-size: 12px;
             }
             .controls {
                 justify-content: center;
@@ -265,16 +269,17 @@
             <div id="player"></div>
         </div>
 
-        <!-- নিচের বাম কোণায় ফিক্সড Date এবং Time -->
-        <div class="datetime-box">
-            <div class="live-date" id="liveDate">01 Dec 2026</div>
-            <div class="live-time" id="liveTime">10:11:00 PM</div>
-        </div>
+        <!-- নিচের ফুটার বার: বামে ফিক্সড Date & Time এবং ঠিক তার পাশ দিয়ে Left to Right লেখা -->
+        <div class="bottom-broadcast-bar">
+            <div class="datetime-box">
+                <div class="live-date" id="liveDate">01 Dec 2026</div>
+                <div class="live-time" id="liveTime">10:15:00 PM</div>
+            </div>
 
-        <!-- নিচ দিয়ে Left to Right চলমান নিউজ স্ক্রল -->
-        <div class="news-ticker-bar">
-            <div class="ticker-track">
-                Best travel places in kolkata, amahadabad and kinnarujowlskscmksdjj nnfhfnfhnnnn jdjdjj jdjdujjj agfffgsgg hhfhuhf jjfiiookf jjfijfjj and call this on 7980598622
+            <div class="news-ticker-area">
+                <div class="ticker-track">
+                    Best travel places in kolkata, amahadabad and kinnarujowlskscmksdjj nnfhfnfhnnnn jdjdjj jdjdujjj agfffgsgg hhfhuhf jjfiiookf jjfijfjj and call this on 7980598622
+                </div>
             </div>
         </div>
     </div>
@@ -289,15 +294,11 @@
 
     <script src="https://www.youtube.com/iframe_api"></script>
     <script>
-        // লাইভ Date এবং Time আপডেট করার ফাংশন
         function updateLiveClock() {
             const now = new Date();
-            
-            // তারিখের ফরম্যাট: 01 Dec 2026
             const dateOptions = { day: '2-digit', month: 'short', year: 'numeric' };
             const formattedDate = now.toLocaleDateString('en-GB', dateOptions);
             
-            // সময়ের ফরম্যাট: 10:11:30 PM
             const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
             const formattedTime = now.toLocaleTimeString('en-US', timeOptions);
 
@@ -307,7 +308,6 @@
         setInterval(updateLiveClock, 1000);
         updateLiveClock();
 
-        // ৫টি প্লেলিস্টের কনফিগারেশন
         const PLAYLISTS = [
             { id: 'PLNc5V-qPy9tJUYa8jknht7-JXpppVKz7g', approxVideos: 50 },
             { id: 'PL83BiBKR7GNSL5x2vH80EYel0DigCv7YW', approxVideos: 50 },
