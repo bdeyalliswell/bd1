@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>24x7 Live TV Channel</title>
     <style>
         * {
@@ -19,45 +19,64 @@
             align-items: center;
             justify-content: center;
             min-height: 100vh;
+            padding: 10px;
         }
         .tv-container {
             position: relative;
-            width: 92%;
+            width: 100%;
             max-width: 1000px;
             aspect-ratio: 16 / 9;
             background: #000;
-            border: 4px solid #1f2833;
+            border: 3px solid #1f2833;
             border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+        }
+        .tv-container:fullscreen {
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            border: none;
+            border-radius: 0;
+        }
+        /* YouTube-এর ওপরের টাইটেল ও নিচের লোগো লুকানোর জন্য জুম ট্রিক */
+        .video-wrapper {
+            position: absolute;
+            top: -12%;
+            left: -2%;
+            width: 104%;
+            height: 124%;
+            pointer-events: none;
         }
         #player {
             width: 100%;
             height: 100%;
             pointer-events: none;
         }
+        /* চ্যানেলের লোগো (উপরের ডান কোণায়) */
         .channel-logo {
             position: absolute;
-            top: 20px;
-            right: 25px;
+            top: 15px;
+            right: 18px;
             z-index: 10;
             pointer-events: none;
         }
         .channel-logo img {
-            height: 45px;
+            height: 40px;
             width: auto;
             filter: drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.8));
         }
+        /* LIVE ব্যাজ (উপরের বাম কোণায়) */
         .live-badge {
             position: absolute;
-            top: 20px;
-            left: 25px;
+            top: 15px;
+            left: 18px;
             z-index: 10;
             background-color: #e60000;
             color: white;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: bold;
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 4px;
             letter-spacing: 1px;
             display: flex;
@@ -67,8 +86,8 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.5);
         }
         .live-dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             background-color: white;
             border-radius: 50%;
             animation: blink 1.2s infinite;
@@ -77,40 +96,81 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0.2; }
         }
+        /* নিচের কন্ট্রোল বার */
         .controls {
-            margin-top: 15px;
-            width: 92%;
+            margin-top: 12px;
+            width: 100%;
             max-width: 1000px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: #1f2833;
-            padding: 10px 20px;
+            padding: 10px 15px;
             border-radius: 6px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
         }
         button {
             background-color: #45a29e;
             color: #0b0c10;
             border: none;
-            padding: 8px 18px;
-            font-size: 14px;
+            padding: 8px 14px;
+            font-size: 13px;
             font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
             transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
         button:hover {
             background-color: #66fcf1;
         }
+        .fs-btn {
+            background-color: #c5c6c7;
+            color: #0b0c10;
+        }
+        .fs-btn:hover {
+            background-color: #ffffff;
+        }
         .program-info {
-            font-size: 14px;
+            font-size: 13px;
             color: #c5c6c7;
+        }
+
+        @media (max-width: 600px) {
+            .channel-logo {
+                top: 10px;
+                right: 12px;
+            }
+            .channel-logo img {
+                height: 28px;
+            }
+            .live-badge {
+                top: 10px;
+                left: 12px;
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+            .controls {
+                justify-content: center;
+                text-align: center;
+            }
+            .program-info {
+                width: 100%;
+                margin-bottom: 4px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="tv-container">
+    <div class="tv-container" id="tvScreen">
         <div class="live-badge">
             <span class="live-dot"></span> LIVE
         </div>
@@ -119,90 +179,142 @@
             <img src="logo.png" alt="Channel Logo">
         </div>
 
-        <div id="player"></div>
+        <div class="video-wrapper">
+            <div id="player"></div>
+        </div>
     </div>
 
     <div class="controls">
         <span class="program-info" id="nowPlaying">🔴 Live TV Broadcast</span>
-        <button id="unmuteBtn" onclick="toggleMute()">🔊 Unmute Audio</button>
+        <div class="btn-group">
+            <button id="unmuteBtn" onclick="toggleMute()">🔊 Unmute</button>
+            <button class="fs-btn" onclick="toggleFullScreen()">⛶ Full Screen</button>
+        </div>
     </div>
 
     <script src="https://www.youtube.com/iframe_api"></script>
     <script>
-        const PLAYLIST_ID = 'PLq71IJk8mCV7QYKD0E3fziNI18CPmDtjS';
-        const TOTAL_VIDEOS = 200; // আপনার প্লেলিস্টে মোট ভিডিওর সংখ্যা
-        const AVG_DURATION = 2700; // গড়ে ৪৫ মিনিট (২৭০০ সেকেন্ড) ধরা হয়েছে
-        
-        // চ্যানেল শুরুর একটি স্থির অতীত সময় (যাতে সবসময় লাইভ চলতে থাকে)
+        // আপনার দেওয়া ৫টি প্লেলিস্টের ID সিরিয়াল অনুযায়ী যুক্ত করা হয়েছে
+        const PLAYLISTS = [
+            { id: 'PLNc5V-qPy9tJUYa8jknht7-JXpppVKz7g', approxVideos: 50 },
+            { id: 'PL83BiBKR7GNSL5x2vH80EYel0DigCv7YW', approxVideos: 50 },
+            { id: 'PL2iAWPjjTfGFXbt6LdzAY6NnXRoQq63vx', approxVideos: 50 },
+            { id: 'PL2iAWPjjTfGFTFV3mW50lOLgkoJa2hPH4', approxVideos: 50 },
+            { id: 'PL83BiBKR7GNTM2b6mLUahiYA7Anp5xPks', approxVideos: 50 }
+        ];
+
+        const AVG_DURATION = 2700; // প্রতিটি ভিডিওর গড় সময় ৪৫ মিনিট (২৭০০ সেকেন্ড) ধরা হয়েছে
         const EPOCH_START = new Date('2026-11-01T00:00:00Z').getTime();
 
         let player;
         let isMuted = true;
         let initialSeekDone = false;
+        let currentPlaylistIdx = 0;
 
-        // ঠিক এই মুহূর্তে কত নম্বর ভিডিও এবং কত সেকেন্ড চলার কথা তা বের করা
-        function getLivePosition() {
+        // সময় অনুযায়ী ঠিক কোন প্লেলিস্টের, কত নম্বর ভিডিও ও কত সেকেন্ড চলার কথা তা বের করা
+        function getLiveBroadcastState() {
+            const totalVideos = PLAYLISTS.reduce((sum, p) => sum + p.approxVideos, 0);
+            const totalCycleSeconds = totalVideos * AVG_DURATION;
+            
             const elapsedSeconds = Math.floor((Date.now() - EPOCH_START) / 1000);
-            const totalCycle = TOTAL_VIDEOS * AVG_DURATION;
-            const currentPos = elapsedSeconds % totalCycle;
+            let currentPos = elapsedSeconds % totalCycleSeconds;
+            if (currentPos < 0) currentPos += totalCycleSeconds;
 
-            const videoIndex = Math.floor(currentPos / AVG_DURATION);
+            const globalVideoIndex = Math.floor(currentPos / AVG_DURATION);
             const seekSeconds = currentPos % AVG_DURATION;
 
-            return { videoIndex, seekSeconds };
+            let accumulatedVideos = 0;
+            for (let i = 0; i < PLAYLISTS.length; i++) {
+                if (globalVideoIndex < accumulatedVideos + PLAYLISTS[i].approxVideos) {
+                    return {
+                        playlistIndex: i,
+                        playlistId: PLAYLISTS[i].id,
+                        videoIndex: globalVideoIndex - accumulatedVideos,
+                        seekSeconds: seekSeconds
+                    };
+                }
+                accumulatedVideos += PLAYLISTS[i].approxVideos;
+            }
+            return { playlistIndex: 0, playlistId: PLAYLISTS[0].id, videoIndex: 0, seekSeconds: 0 };
         }
 
         function onYouTubeIframeAPIReady() {
-            const pos = getLivePosition();
+            const state = getLiveBroadcastState();
+            currentPlaylistIdx = state.playlistIndex;
 
             player = new YT.Player('player', {
                 playerVars: {
                     'listType': 'playlist',
-                    'list': PLAYLIST_ID,
+                    'list': state.playlistId,
                     'autoplay': 1,
                     'mute': 1,
                     'controls': 0,
                     'disablekb': 1,
-                    'loop': 1,
                     'rel': 0,
                     'modestbranding': 1,
+                    'iv_load_policy': 3,
                     'playsinline': 1
                 },
                 events: {
                     'onReady': onPlayerReady,
-                    'onStateChange': onPlayerStateChange
+                    'onStateChange': onPlayerStateChange,
+                    'onError': switchToNextPlaylist
                 }
             });
         }
 
         function onPlayerReady(event) {
-            const pos = getLivePosition();
-            // প্লেলিস্ট লোড হওয়ার সাথে সাথে সঠিক ভিডিও ইনডেক্সে জাম্প করবে
-            event.target.playPlaylist(PLAYLIST_ID, pos.videoIndex, pos.seekSeconds);
+            const state = getLiveBroadcastState();
+            event.target.playPlaylist(state.playlistId, state.videoIndex, state.seekSeconds);
         }
 
         function onPlayerStateChange(event) {
-            // ভিডিও চালু হওয়ার সাথে সাথে যদি ০ সেকেন্ডে থাকে, তবে সঠিক সেকেন্ডে ফরোয়ার্ড করে দেবে
+            // পেজ লোড হওয়ার পর প্রথমবার সঠিক সেকেন্ডে টেনে নিয়ে যাওয়া
             if (event.data === YT.PlayerState.PLAYING && !initialSeekDone) {
                 initialSeekDone = true;
-                const pos = getLivePosition();
+                const state = getLiveBroadcastState();
                 const duration = player.getDuration();
                 
-                // ভিডিওটি যদি seekSeconds-এর চেয়ে বড় হয়, তবে ঠিক সেই সেকেন্ডে নিয়ে যাবে
                 if (duration > 0) {
-                    const targetTime = pos.seekSeconds % Math.floor(duration);
+                    const targetTime = state.seekSeconds % Math.floor(duration);
                     player.seekTo(targetTime, true);
                 }
-                
-                const currentIdx = player.getPlaylistIndex() + 1;
-                document.getElementById('nowPlaying').innerText = `🔴 Live: Program #${currentIdx}`;
+                updateProgramLabel();
             }
 
-            // পরের ভিডিও স্বয়ংক্রিয়ভাবে চললে টাইটেল আপডেট হবে
+            // চলমান প্লেলিস্টের ভিডিও বদলালে লেবেল আপডেট করা
             if (event.data === YT.PlayerState.PLAYING && initialSeekDone) {
-                const currentIdx = player.getPlaylistIndex() + 1;
-                document.getElementById('nowPlaying').innerText = `🔴 Live: Program #${currentIdx}`;
+                updateProgramLabel();
             }
+
+            // একটি প্লেলিস্টের সব ভিডিও শেষ হয়ে গেলে স্বয়ংক্রিয়ভাবে পরের প্লেলিস্ট চালু করা
+            if (event.data === YT.PlayerState.ENDED) {
+                const playlist = player.getPlaylist();
+                const currentIdx = player.getPlaylistIndex();
+                if (playlist && currentIdx >= playlist.length - 1) {
+                    switchToNextPlaylist();
+                }
+            }
+        }
+
+        // পরের প্লেলিস্টে যাওয়ার ফাংশন (৫ নম্বর শেষ হলে আবার ১ নম্বরে যাবে)
+        function switchToNextPlaylist() {
+            currentPlaylistIdx = (currentPlaylistIdx + 1) % PLAYLISTS.length;
+            const nextPlaylistId = PLAYLISTS[currentPlaylistIdx].id;
+            initialSeekDone = true;
+            player.loadPlaylist({
+                list: nextPlaylistId,
+                listType: 'playlist',
+                index: 0,
+                startSeconds: 0
+            });
+            updateProgramLabel();
+        }
+
+        function updateProgramLabel() {
+            if (!player || !player.getPlaylistIndex) return;
+            const vidNum = player.getPlaylistIndex() + 1;
+            document.getElementById('nowPlaying').innerText = `🔴 Live: Channel ${currentPlaylistIdx + 1} - Program #${vidNum}`;
         }
 
         function toggleMute() {
@@ -211,12 +323,32 @@
             if (isMuted) {
                 player.unMute();
                 player.setVolume(100);
-                btn.innerText = "🔇 Mute Audio";
+                btn.innerText = "🔇 Mute";
                 isMuted = false;
             } else {
                 player.mute();
-                btn.innerText = "🔊 Unmute Audio";
+                btn.innerText = "🔊 Unmute";
                 isMuted = true;
+            }
+        }
+
+        function toggleFullScreen() {
+            const elem = document.getElementById("tvScreen");
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen();
+                }
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
             }
         }
     </script>
