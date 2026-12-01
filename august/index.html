@@ -20,7 +20,6 @@
             justify-content: center;
             min-height: 100vh;
         }
-        /* টিভি স্ক্রিন কন্টেইনার */
         .tv-container {
             position: relative;
             width: 92%;
@@ -32,13 +31,11 @@
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
         }
-        /* YouTube প্লেয়ার (ক্লিক বা পজ করা বন্ধ রাখা হয়েছে) */
         #player {
             width: 100%;
             height: 100%;
-            pointer-events: none; 
+            pointer-events: none;
         }
-        /* চ্যানেলের লোগো (উপরের ডান কোণায়) */
         .channel-logo {
             position: absolute;
             top: 20px;
@@ -47,11 +44,10 @@
             pointer-events: none;
         }
         .channel-logo img {
-            height: 45px; /* লোগোর সাইজ প্রয়োজনমতো ছোট-বড় করতে পারেন */
+            height: 45px;
             width: auto;
             filter: drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.8));
         }
-        /* LIVE ব্যাজ (উপরের বাম কোণায়) */
         .live-badge {
             position: absolute;
             top: 20px;
@@ -81,7 +77,6 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0.2; }
         }
-        /* নিচের কন্ট্রোল বার */
         .controls {
             margin-top: 15px;
             width: 92%;
@@ -116,78 +111,89 @@
 <body>
 
     <div class="tv-container">
-        <!-- LIVE ব্যাজ -->
         <div class="live-badge">
             <span class="live-dot"></span> LIVE
         </div>
 
-        <!-- আপনার চ্যানেলের লোগো (একই ফোল্ডারে logo.png থাকতে হবে) -->
         <div class="channel-logo">
             <img src="logo.png" alt="Channel Logo">
         </div>
 
-        <!-- YouTube প্লেয়ার -->
         <div id="player"></div>
     </div>
 
     <div class="controls">
-        <span class="program-info" id="nowPlaying">🔴 Live Broadcast Active</span>
+        <span class="program-info" id="nowPlaying">Connecting to live stream...</span>
         <button id="unmuteBtn" onclick="toggleMute()">🔊 Unmute Audio</button>
     </div>
 
     <script src="https://www.youtube.com/iframe_api"></script>
     <script>
-        // আপনার প্লেলিস্ট ID
         const PLAYLIST_ID = 'PLq71IJk8mCV7QYKD0E3fziNI18CPmDtjS';
+        // চ্যানেল শুরুর ফিক্সড সময় (১ ডিসেম্বর ২০২৬, রাত ৯:৪১ IST)
+        const CHANNEL_START_TIME = new Date('2026-12-01T21:41:00+05:30').getTime();
+        // প্রতিটি ভিডিওর গড় দৈর্ঘ্য (সেকেন্ডে) ধরে নেওয়া হচ্ছে ১ ঘণ্টা (৩৬০০ সেকেন্ড) যাতে সিঙ্ক ঠিক থাকে
+        const AVG_VIDEO_DURATION = 3600; 
 
-        // চ্যানেল শুরুর সময় (১ ডিসেম্বর ২০২৬, রাত ৯:৩৭ IST থেকে শুরু)
-        // এই সময়টি ফিক্সড থাকবে, যাতে সবাই একই সময়ে একই অংশ দেখতে পায়
-        const CHANNEL_EPOCH_START = new Date('2026-12-01T21:37:00+05:30').getTime();
-
-        /* 
-         * নিচের লিস্টে আপনার প্লেলিস্টের প্রতিটি ভিডিওর ID এবং সময় (সেকেন্ডে) বসিয়ে দিন।
-         * প্লেলিস্টের সব ভিডিওর মোট সময় অনুযায়ী এটি ২৪/৭ লুপ হতে থাকবে এবং শেষ হলে আবার ১ম ভিডিও থেকে শুরু হবে।
-         * যদি নিচের অ্যারে ফাঁকা রাখেন, তবে সরাসরি প্লেলিস্ট লোড হবে (তবে সেক্ষেত্রে প্লেলিস্ট প্রথম থেকে শুরু হবে)।
-         */
-        const playlistVideos = [
-            // উদাহরণ: { id: 'VIDEO_ID_1', duration: 3600 },
-            // উদাহরণ: { id: 'VIDEO_ID_2', duration: 2400 }
-        ];
-
+        let videoList = [];
         let player;
         let isMuted = true;
+        let apiReady = false;
 
-        function getCurrentBroadcastState() {
-            if (playlistVideos.length === 0) return null;
+        // প্লেলিস্ট থেকে অটোমেটিক ভিডিও আইডি নিয়ে আসার ফাংশন
+        async function fetchPlaylistVideos() {
+            const rssUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${PLAYLIST_ID}`;
+            const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
 
-            const totalDuration = playlistVideos.reduce((sum, v) => sum + v.duration, 0);
-            const now = Date.now();
-            let elapsedSeconds = Math.floor((now - CHANNEL_EPOCH_START) / 1000);
-            
-            // প্লেলিস্ট শেষ হয়ে গেলে আবার প্রথম থেকে রিস্টার্ট করার লজিক (%)
-            let currentLoopPosition = elapsedSeconds % totalDuration;
-            if (currentLoopPosition < 0) currentLoopPosition += totalDuration;
-
-            let accumulatedTime = 0;
-            for (let i = 0; i < playlistVideos.length; i++) {
-                if (currentLoopPosition < accumulatedTime + playlistVideos[i].duration) {
-                    return {
-                        videoId: playlistVideos[i].id,
-                        startSeconds: currentLoopPosition - accumulatedTime
-                    };
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                if (data.status === 'ok' && data.items.length > 0) {
+                    videoList = data.items.map(item => {
+                        const url = new URL(item.link);
+                        return {
+                            id: url.searchParams.get('v'),
+                            title: item.title
+                        };
+                    });
                 }
-                accumulatedTime += playlistVideos[i].duration;
+            } catch (error) {
+                console.error("Playlist fetch error:", error);
             }
-            return { videoId: playlistVideos[0].id, startSeconds: 0 };
+            initBroadcast();
         }
 
         function onYouTubeIframeAPIReady() {
-            const state = getCurrentBroadcastState();
+            apiReady = true;
+            initBroadcast();
+        }
 
-            if (state) {
-                // যদি ভিডিওর লিস্ট ও সময় দেওয়া থাকে (সবার জন্য ১০০% সিঙ্কড লাইভ টিভি)
+        function getSyncedState() {
+            if (videoList.length === 0) return null;
+            const totalCycleSeconds = videoList.length * AVG_VIDEO_DURATION;
+            const elapsedSeconds = Math.floor((Date.now() - CHANNEL_START_TIME) / 1000);
+            let cyclePos = elapsedSeconds % totalCycleSeconds;
+            if (cyclePos < 0) cyclePos += totalCycleSeconds;
+
+            const videoIndex = Math.floor(cyclePos / AVG_VIDEO_DURATION);
+            const startSeconds = cyclePos % AVG_VIDEO_DURATION;
+
+            return {
+                index: videoIndex,
+                video: videoList[videoIndex],
+                startSeconds: startSeconds
+            };
+        }
+
+        function initBroadcast() {
+            if (!apiReady || player) return;
+
+            const state = getSyncedState();
+
+            if (state && state.video) {
+                document.getElementById('nowPlaying').innerText = "Now Playing: " + state.video.title;
                 player = new YT.Player('player', {
-                    videoId: state.videoId,
+                    videoId: state.video.id,
                     playerVars: {
                         'autoplay': 1,
                         'mute': 1,
@@ -200,21 +206,26 @@
                     },
                     events: {
                         'onReady': (e) => e.target.playVideo(),
-                        'onStateChange': onSyncedStateChange,
-                        'onError': () => playNextSyncedVideo() // কোনো ভিডিওতে এরর এলে পরেরটায় চলে যাবে
+                        'onStateChange': onPlayerStateChange,
+                        'onError': () => playNextVideo()
                     }
                 });
             } else {
-                // ব্যাকআপ: সরাসরি আপনার প্লেলিস্ট ID দিয়ে অটো-লুপ প্লেব্যাক
+                // ব্যাকআপ: যদি কোনো কারণে ফিড লোড না হয়, তবে পুরো ২০০ ভিডিওর প্লেলিস্ট সরাসরি চলবে
+                document.getElementById('nowPlaying').innerText = "🔴 24x7 Live Broadcast";
+                const elapsed = Math.floor((Date.now() - CHANNEL_START_TIME) / 1000);
+                const estimatedIndex = Math.max(0, Math.floor(elapsed / AVG_VIDEO_DURATION) % 200);
+
                 player = new YT.Player('player', {
                     playerVars: {
                         'listType': 'playlist',
                         'list': PLAYLIST_ID,
+                        'index': estimatedIndex,
                         'autoplay': 1,
                         'mute': 1,
                         'controls': 0,
                         'disablekb': 1,
-                        'loop': 1,          // প্লেলিস্ট শেষ হলে আবার প্রথম থেকে রিস্টার্ট হবে
+                        'loop': 1,
                         'rel': 0,
                         'modestbranding': 1,
                         'playsinline': 1
@@ -226,24 +237,26 @@
             }
         }
 
-        function onSyncedStateChange(event) {
+        function onPlayerStateChange(event) {
             if (event.data === YT.PlayerState.ENDED) {
-                playNextSyncedVideo();
+                playNextVideo();
             }
         }
 
-        function playNextSyncedVideo() {
-            const nextState = getCurrentBroadcastState();
-            if (nextState && player) {
+        function playNextVideo() {
+            const nextState = getSyncedState();
+            if (nextState && nextState.video && player) {
+                document.getElementById('nowPlaying').innerText = "Now Playing: " + nextState.video.title;
                 player.loadVideoById({
-                    videoId: nextState.videoId,
-                    startSeconds: nextState.startSeconds
+                    videoId: nextState.video.id,
+                    startSeconds: 0
                 });
             }
         }
 
         function toggleMute() {
             const btn = document.getElementById('unmuteBtn');
+            if (!player) return;
             if (isMuted) {
                 player.unMute();
                 player.setVolume(100);
@@ -255,6 +268,8 @@
                 isMuted = true;
             }
         }
+
+        fetchPlaylistVideos();
     </script>
 </body>
 </html>
