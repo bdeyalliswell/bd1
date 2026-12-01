@@ -39,7 +39,6 @@
             border: none;
             border-radius: 0;
         }
-        /* YouTube-এর ওপরের টাইটেল ও নিচের লোগো লুকানোর জন্য জুম ট্রিক */
         .video-wrapper {
             position: absolute;
             top: -12%;
@@ -96,7 +95,73 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0.2; }
         }
-        /* নিচের কন্ট্রোল বার */
+
+        /* নিচের নিউজ টিকার বার (Left to Right স্ক্রলিং) */
+        .news-ticker-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 36px;
+            background: linear-gradient(90deg, #8b0000 0%, #cc0000 50%, #8b0000 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            z-index: 15;
+            border-top: 2px solid #ffcc00;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .ticker-track {
+            display: inline-block;
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            padding-right: 100%;
+            /* বাম থেকে ডানে (Left to Right) অ্যানিমেশন */
+            animation: scrollLeftToRight 22s linear infinite;
+        }
+        @keyframes scrollLeftToRight {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100vw);
+            }
+        }
+
+        /* নিচের বাম কোণায় ফিক্সড Date এবং Time বক্স */
+        .datetime-box {
+            position: absolute;
+            bottom: 36px; /* ঠিক নিউজ টিকার বারের ওপরে বসবে */
+            left: 0;
+            z-index: 20;
+            background: rgba(11, 12, 16, 0.88);
+            border-top: 2px solid #ffcc00;
+            border-right: 2px solid #ffcc00;
+            padding: 5px 12px;
+            text-align: left;
+            pointer-events: none;
+            box-shadow: 2px -2px 8px rgba(0, 0, 0, 0.6);
+        }
+        .live-date {
+            font-size: 11px;
+            font-weight: bold;
+            color: #ffcc00;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+        .live-time {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 1px;
+            line-height: 1.3;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ভিডিওর বাইরের কন্ট্রোল বার */
         .controls {
             margin-top: 12px;
             width: 100%;
@@ -143,6 +208,7 @@
             color: #c5c6c7;
         }
 
+        /* মোবাইল স্ক্রিনের জন্য রেসপনসিভ অ্যাডজাস্টমেন্ট */
         @media (max-width: 600px) {
             .channel-logo {
                 top: 10px;
@@ -156,6 +222,22 @@
                 left: 12px;
                 font-size: 10px;
                 padding: 3px 8px;
+            }
+            .news-ticker-bar {
+                height: 28px;
+            }
+            .ticker-track {
+                font-size: 12px;
+            }
+            .datetime-box {
+                bottom: 28px;
+                padding: 3px 8px;
+            }
+            .live-date {
+                font-size: 9px;
+            }
+            .live-time {
+                font-size: 11px;
             }
             .controls {
                 justify-content: center;
@@ -182,6 +264,19 @@
         <div class="video-wrapper">
             <div id="player"></div>
         </div>
+
+        <!-- নিচের বাম কোণায় ফিক্সড Date এবং Time -->
+        <div class="datetime-box">
+            <div class="live-date" id="liveDate">01 Dec 2026</div>
+            <div class="live-time" id="liveTime">10:11:00 PM</div>
+        </div>
+
+        <!-- নিচ দিয়ে Left to Right চলমান নিউজ স্ক্রল -->
+        <div class="news-ticker-bar">
+            <div class="ticker-track">
+                Best travel places in kolkata, amahadabad and kinnarujowlskscmksdjj nnfhfnfhnnnn jdjdjj jdjdujjj agfffgsgg hhfhuhf jjfiiookf jjfijfjj and call this on 7980598622
+            </div>
+        </div>
     </div>
 
     <div class="controls">
@@ -194,7 +289,25 @@
 
     <script src="https://www.youtube.com/iframe_api"></script>
     <script>
-        // আপনার দেওয়া ৫টি প্লেলিস্টের ID সিরিয়াল অনুযায়ী যুক্ত করা হয়েছে
+        // লাইভ Date এবং Time আপডেট করার ফাংশন
+        function updateLiveClock() {
+            const now = new Date();
+            
+            // তারিখের ফরম্যাট: 01 Dec 2026
+            const dateOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+            const formattedDate = now.toLocaleDateString('en-GB', dateOptions);
+            
+            // সময়ের ফরম্যাট: 10:11:30 PM
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+            const formattedTime = now.toLocaleTimeString('en-US', timeOptions);
+
+            document.getElementById('liveDate').innerText = formattedDate;
+            document.getElementById('liveTime').innerText = formattedTime;
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
+
+        // ৫টি প্লেলিস্টের কনফিগারেশন
         const PLAYLISTS = [
             { id: 'PLNc5V-qPy9tJUYa8jknht7-JXpppVKz7g', approxVideos: 50 },
             { id: 'PL83BiBKR7GNSL5x2vH80EYel0DigCv7YW', approxVideos: 50 },
@@ -203,7 +316,7 @@
             { id: 'PL83BiBKR7GNTM2b6mLUahiYA7Anp5xPks', approxVideos: 50 }
         ];
 
-        const AVG_DURATION = 2700; // প্রতিটি ভিডিওর গড় সময় ৪৫ মিনিট (২৭০০ সেকেন্ড) ধরা হয়েছে
+        const AVG_DURATION = 2700;
         const EPOCH_START = new Date('2026-11-01T00:00:00Z').getTime();
 
         let player;
@@ -211,7 +324,6 @@
         let initialSeekDone = false;
         let currentPlaylistIdx = 0;
 
-        // সময় অনুযায়ী ঠিক কোন প্লেলিস্টের, কত নম্বর ভিডিও ও কত সেকেন্ড চলার কথা তা বের করা
         function getLiveBroadcastState() {
             const totalVideos = PLAYLISTS.reduce((sum, p) => sum + p.approxVideos, 0);
             const totalCycleSeconds = totalVideos * AVG_DURATION;
@@ -269,7 +381,6 @@
         }
 
         function onPlayerStateChange(event) {
-            // পেজ লোড হওয়ার পর প্রথমবার সঠিক সেকেন্ডে টেনে নিয়ে যাওয়া
             if (event.data === YT.PlayerState.PLAYING && !initialSeekDone) {
                 initialSeekDone = true;
                 const state = getLiveBroadcastState();
@@ -282,12 +393,10 @@
                 updateProgramLabel();
             }
 
-            // চলমান প্লেলিস্টের ভিডিও বদলালে লেবেল আপডেট করা
             if (event.data === YT.PlayerState.PLAYING && initialSeekDone) {
                 updateProgramLabel();
             }
 
-            // একটি প্লেলিস্টের সব ভিডিও শেষ হয়ে গেলে স্বয়ংক্রিয়ভাবে পরের প্লেলিস্ট চালু করা
             if (event.data === YT.PlayerState.ENDED) {
                 const playlist = player.getPlaylist();
                 const currentIdx = player.getPlaylistIndex();
@@ -297,7 +406,6 @@
             }
         }
 
-        // পরের প্লেলিস্টে যাওয়ার ফাংশন (৫ নম্বর শেষ হলে আবার ১ নম্বরে যাবে)
         function switchToNextPlaylist() {
             currentPlaylistIdx = (currentPlaylistIdx + 1) % PLAYLISTS.length;
             const nextPlaylistId = PLAYLISTS[currentPlaylistIdx].id;
