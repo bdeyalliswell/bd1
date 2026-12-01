@@ -123,134 +123,85 @@
     </div>
 
     <div class="controls">
-        <span class="program-info" id="nowPlaying">Connecting to live stream...</span>
+        <span class="program-info" id="nowPlaying">🔴 Live TV Broadcast</span>
         <button id="unmuteBtn" onclick="toggleMute()">🔊 Unmute Audio</button>
     </div>
 
     <script src="https://www.youtube.com/iframe_api"></script>
     <script>
         const PLAYLIST_ID = 'PLq71IJk8mCV7QYKD0E3fziNI18CPmDtjS';
-        // চ্যানেল শুরুর ফিক্সড সময় (১ ডিসেম্বর ২০২৬, রাত ৯:৪১ IST)
-        const CHANNEL_START_TIME = new Date('2026-12-01T21:41:00+05:30').getTime();
-        // প্রতিটি ভিডিওর গড় দৈর্ঘ্য (সেকেন্ডে) ধরে নেওয়া হচ্ছে ১ ঘণ্টা (৩৬০০ সেকেন্ড) যাতে সিঙ্ক ঠিক থাকে
-        const AVG_VIDEO_DURATION = 3600; 
+        const TOTAL_VIDEOS = 200; // আপনার প্লেলিস্টে মোট ভিডিওর সংখ্যা
+        const AVG_DURATION = 2700; // গড়ে ৪৫ মিনিট (২৭০০ সেকেন্ড) ধরা হয়েছে
+        
+        // চ্যানেল শুরুর একটি স্থির অতীত সময় (যাতে সবসময় লাইভ চলতে থাকে)
+        const EPOCH_START = new Date('2026-11-01T00:00:00Z').getTime();
 
-        let videoList = [];
         let player;
         let isMuted = true;
-        let apiReady = false;
+        let initialSeekDone = false;
 
-        // প্লেলিস্ট থেকে অটোমেটিক ভিডিও আইডি নিয়ে আসার ফাংশন
-        async function fetchPlaylistVideos() {
-            const rssUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${PLAYLIST_ID}`;
-            const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        // ঠিক এই মুহূর্তে কত নম্বর ভিডিও এবং কত সেকেন্ড চলার কথা তা বের করা
+        function getLivePosition() {
+            const elapsedSeconds = Math.floor((Date.now() - EPOCH_START) / 1000);
+            const totalCycle = TOTAL_VIDEOS * AVG_DURATION;
+            const currentPos = elapsedSeconds % totalCycle;
 
-            try {
-                const response = await fetch(apiUrl);
-                const data = await response.json();
-                if (data.status === 'ok' && data.items.length > 0) {
-                    videoList = data.items.map(item => {
-                        const url = new URL(item.link);
-                        return {
-                            id: url.searchParams.get('v'),
-                            title: item.title
-                        };
-                    });
-                }
-            } catch (error) {
-                console.error("Playlist fetch error:", error);
-            }
-            initBroadcast();
+            const videoIndex = Math.floor(currentPos / AVG_DURATION);
+            const seekSeconds = currentPos % AVG_DURATION;
+
+            return { videoIndex, seekSeconds };
         }
 
         function onYouTubeIframeAPIReady() {
-            apiReady = true;
-            initBroadcast();
+            const pos = getLivePosition();
+
+            player = new YT.Player('player', {
+                playerVars: {
+                    'listType': 'playlist',
+                    'list': PLAYLIST_ID,
+                    'autoplay': 1,
+                    'mute': 1,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'loop': 1,
+                    'rel': 0,
+                    'modestbranding': 1,
+                    'playsinline': 1
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
         }
 
-        function getSyncedState() {
-            if (videoList.length === 0) return null;
-            const totalCycleSeconds = videoList.length * AVG_VIDEO_DURATION;
-            const elapsedSeconds = Math.floor((Date.now() - CHANNEL_START_TIME) / 1000);
-            let cyclePos = elapsedSeconds % totalCycleSeconds;
-            if (cyclePos < 0) cyclePos += totalCycleSeconds;
-
-            const videoIndex = Math.floor(cyclePos / AVG_VIDEO_DURATION);
-            const startSeconds = cyclePos % AVG_VIDEO_DURATION;
-
-            return {
-                index: videoIndex,
-                video: videoList[videoIndex],
-                startSeconds: startSeconds
-            };
-        }
-
-        function initBroadcast() {
-            if (!apiReady || player) return;
-
-            const state = getSyncedState();
-
-            if (state && state.video) {
-                document.getElementById('nowPlaying').innerText = "Now Playing: " + state.video.title;
-                player = new YT.Player('player', {
-                    videoId: state.video.id,
-                    playerVars: {
-                        'autoplay': 1,
-                        'mute': 1,
-                        'controls': 0,
-                        'disablekb': 1,
-                        'rel': 0,
-                        'modestbranding': 1,
-                        'start': state.startSeconds,
-                        'playsinline': 1
-                    },
-                    events: {
-                        'onReady': (e) => e.target.playVideo(),
-                        'onStateChange': onPlayerStateChange,
-                        'onError': () => playNextVideo()
-                    }
-                });
-            } else {
-                // ব্যাকআপ: যদি কোনো কারণে ফিড লোড না হয়, তবে পুরো ২০০ ভিডিওর প্লেলিস্ট সরাসরি চলবে
-                document.getElementById('nowPlaying').innerText = "🔴 24x7 Live Broadcast";
-                const elapsed = Math.floor((Date.now() - CHANNEL_START_TIME) / 1000);
-                const estimatedIndex = Math.max(0, Math.floor(elapsed / AVG_VIDEO_DURATION) % 200);
-
-                player = new YT.Player('player', {
-                    playerVars: {
-                        'listType': 'playlist',
-                        'list': PLAYLIST_ID,
-                        'index': estimatedIndex,
-                        'autoplay': 1,
-                        'mute': 1,
-                        'controls': 0,
-                        'disablekb': 1,
-                        'loop': 1,
-                        'rel': 0,
-                        'modestbranding': 1,
-                        'playsinline': 1
-                    },
-                    events: {
-                        'onReady': (e) => e.target.playVideo()
-                    }
-                });
-            }
+        function onPlayerReady(event) {
+            const pos = getLivePosition();
+            // প্লেলিস্ট লোড হওয়ার সাথে সাথে সঠিক ভিডিও ইনডেক্সে জাম্প করবে
+            event.target.playPlaylist(PLAYLIST_ID, pos.videoIndex, pos.seekSeconds);
         }
 
         function onPlayerStateChange(event) {
-            if (event.data === YT.PlayerState.ENDED) {
-                playNextVideo();
+            // ভিডিও চালু হওয়ার সাথে সাথে যদি ০ সেকেন্ডে থাকে, তবে সঠিক সেকেন্ডে ফরোয়ার্ড করে দেবে
+            if (event.data === YT.PlayerState.PLAYING && !initialSeekDone) {
+                initialSeekDone = true;
+                const pos = getLivePosition();
+                const duration = player.getDuration();
+                
+                // ভিডিওটি যদি seekSeconds-এর চেয়ে বড় হয়, তবে ঠিক সেই সেকেন্ডে নিয়ে যাবে
+                if (duration > 0) {
+                    const targetTime = pos.seekSeconds % Math.floor(duration);
+                    player.seekTo(targetTime, true);
+                }
+                
+                const currentIdx = player.getPlaylistIndex() + 1;
+                document.getElementById('nowPlaying').innerText = `🔴 Live: Program #${currentIdx}`;
             }
-        }
 
-        function playNextVideo() {
-            const nextState = getSyncedState();
-            if (nextState && nextState.video && player) {
-                document.getElementById('nowPlaying').innerText = "Now Playing: " + nextState.video.title;
-                player.loadVideoById({
-                    videoId: nextState.video.id,
-                    startSeconds: 0
-                });
+            // পরের ভিডিও স্বয়ংক্রিয়ভাবে চললে টাইটেল আপডেট হবে
+            if (event.data === YT.PlayerState.PLAYING && initialSeekDone) {
+                const currentIdx = player.getPlaylistIndex() + 1;
+                document.getElementById('nowPlaying').innerText = `🔴 Live: Program #${currentIdx}`;
             }
         }
 
@@ -268,8 +219,6 @@
                 isMuted = true;
             }
         }
-
-        fetchPlaylistVideos();
     </script>
 </body>
 </html>
